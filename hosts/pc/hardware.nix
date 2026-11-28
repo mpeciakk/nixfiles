@@ -7,6 +7,14 @@
 }: {
   nixpkgs.overlays = [inputs.nix-cachyos-kernel.overlays.pinned];
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-bore-lto;
+  services.scx-loader = {
+    enable = true;
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "Auto";
+      scheds.scx_lavd.auto_mode = ["--performance"];
+    };
+  };
   nix.settings = {
     extra-substituters = ["https://cache.lantian.pub/lantian"];
     extra-trusted-public-keys = ["lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="];
