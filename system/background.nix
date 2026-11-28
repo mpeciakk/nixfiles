@@ -5,7 +5,11 @@
   };
 
   systemd.services = {
-    nix-gc.serviceConfig.Slice = "background.slice";
+    nix-gc.serviceConfig = {
+      Slice = "background.slice";
+      # sched_ext (lavd on pc) ignores the slice's cpu.weight but honours SCHED_IDLE; btrfs-scrub has it upstream
+      CPUSchedulingPolicy = "idle";
+    };
     "btrfs-scrub@".serviceConfig.Slice = "background.slice";
   };
 }
