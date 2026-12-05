@@ -1,9 +1,19 @@
 {
+  inputs,
+  lib,
+  pkgs,
+  ...
+}: let
+  helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  webStoreUpdateUrl =
+    lib.throwIf (helium.version != "0.22.5.1")
+    "features/workstation/helium.nix: prodversion = wersja Chromium z helium --version dla Helium ${helium.version}; Helium go nie wysyła, więc Web Store odpowiada noupdate (imputnet/helium#1737)"
+    "https://clients2.google.com/service/update2/crx?prodversion=158.0";
+in {
   environment.etc."chromium/policies/managed/helium.json".text = builtins.toJSON {
-    # shortcut: prodversion = Helium 0.21.1.1's Chromium (157), bump it on a helium update; Helium omits prodversion, so the Web Store answers noupdate (imputnet/helium#1737)
     ExtensionInstallForcelist = [
-      "aeblfdkhhhdcdjpifhhbdiojplfjncoa;https://clients2.google.com/service/update2/crx?prodversion=157.0"
-      "omkfmpieigblcllmkgbflkikinpkodlk;https://clients2.google.com/service/update2/crx?prodversion=157.0"
+      "aeblfdkhhhdcdjpifhhbdiojplfjncoa;${webStoreUpdateUrl}"
+      "omkfmpieigblcllmkgbflkikinpkodlk;${webStoreUpdateUrl}"
     ];
     DefaultSearchProviderEnabled = true;
     DefaultSearchProviderName = "Google";
