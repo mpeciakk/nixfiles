@@ -14,6 +14,7 @@
   hjem.users.m = {
     packages = with pkgs; [
       claude-code
+      codex
       nodejs
       bun
       uv
