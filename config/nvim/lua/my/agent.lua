@@ -1,6 +1,5 @@
 local map = vim.keymap.set
 
--- References for pasting into an agent prompt: path relative to cwd, current line or visual range.
 local function selected_lines()
   local a, b = vim.fn.line("v"), vim.fn.line(".")
   return math.min(a, b), math.max(a, b)
@@ -38,7 +37,6 @@ map("x", "<leader>ay", function()
     return copy(nil)
   end
   local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
-  -- the fence must be longer than any backtick run inside, or a selected fence would end the block
   local longest = 2
   for _, line in ipairs(lines) do
     for run in line:gmatch("`+") do
@@ -53,13 +51,10 @@ map("x", "<leader>ay", function()
   copy(table.concat(block, "\n"), ref .. " as a block")
 end, { desc = "Copy selection as block" })
 
--- An nvim that Claude itself spawned (Ctrl-G, git commit) must not register as an IDE.
 if vim.env.CLAUDECODE then
   return
 end
 
--- Claude runs in a herdr pane; this side only serves /ide (lock file in ~/.claude/ide).
--- warn: at info it reports every start/stop of its server
 require("claudecode").setup({ terminal = { provider = "none" }, log_level = "warn" })
 
 map("n", "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>", { desc = "Add buffer to Claude" })

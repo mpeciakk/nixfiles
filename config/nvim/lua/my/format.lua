@@ -1,5 +1,3 @@
--- Project-style formatters run only where the project configures them: with the tools on PATH, a
--- save would otherwise rewrite a whole file in the tool's default style.
 local function configured(names)
   return function(_, ctx)
     return vim.fs.root(ctx.dirname, names) ~= nil
@@ -21,16 +19,14 @@ require("conform").setup({
     json = biome,
     jsonc = biome,
     css = biome,
-    typst = { lsp_format = "prefer" }, -- tinymist's typstyle
+    typst = { lsp_format = "prefer" },
   },
   formatters = {
     stylua = { condition = configured({ "stylua.toml", ".stylua.toml" }) },
     ["clang-format"] = { condition = configured({ ".clang-format", "_clang-format" }) },
     biome = { condition = configured({ "biome.json", "biome.jsonc" }) },
   },
-  -- no LSP fallback: tsc/clangd/lua_ls would rewrite the file just the same
   default_format_opts = { lsp_format = "never" },
-  -- a project without formatter config is the normal case, not a warning on every save
   notify_no_formatters = false,
   format_on_save = function(buf)
     if vim.g.format_on_save_off or vim.b[buf].format_on_save_off then

@@ -39,7 +39,6 @@ done
 
 command -v mutagen >/dev/null 2>&1 || { echo "${R}mutagen nie jest zainstalowany${N}" >&2; exit 2; }
 
-# Parsuje output --long. Ustawia globalne OK, REPORT, COUNT.
 check_once() {
   local raw
   raw="$(mutagen sync list --long 2>/dev/null || true)"
@@ -71,10 +70,8 @@ check_once() {
 
   local line t
   while IFS= read -r line; do
-    # ltrim (usuwa wiodące spacje/taby)
     t="${line#"${line%%[![:space:]]*}"}"
 
-    # linia separatora między sesjami = koniec bieżącego rekordu
     if [[ "$t" =~ ^-{10,}$ ]]; then
       _eval; _reset; continue
     fi
@@ -84,11 +81,11 @@ check_once() {
       Identifier:*)  have=1; [[ -z "$name" ]] && name="${t#Identifier: }" ;;
       Status:*)      status="${t#Status: }"; have=1 ;;
       "Connected: No") disc=1 ;;
-      Conflicts:*) conflicts=1 ;;  # 0.18 drukuje nagłówek tylko przy ≥1 konflikcie
+      Conflicts:*) conflicts=1 ;;
       "Scan problems:"*|"Transition problems:"*) problems=1 ;;
     esac
   done <<< "$raw"
-  _eval  # ostatni rekord (gdy brak zamykającego separatora)
+  _eval
 
   if [[ "$COUNT" -eq 0 ]]; then
     echo "${Y}Brak sesji synchronizacji (albo daemon nie działa)${N}" >&2

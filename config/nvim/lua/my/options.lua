@@ -17,7 +17,6 @@ o.winborder = "rounded"
 o.swapfile = false
 o.undofile = true
 o.clipboard = "unnamedplus"
--- CursorHold drives checktime and gitsigns
 o.updatetime = 250
 
 o.splitright = true

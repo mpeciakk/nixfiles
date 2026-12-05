@@ -1,5 +1,3 @@
--- configs come from nvim-lspconfig's lsp/ dir, overrides from after/lsp/
--- c3_lsp: binary `c3lsp` comes from the project's devShell (direnv), e.g. ~/projects/os
 vim.lsp.enable({ "lua_ls", "nixd", "clangd", "tsc", "biome", "cssls", "tinymist", "c3_lsp" })
 
 vim.lsp.inlay_hint.enable(true)
@@ -20,8 +18,6 @@ vim.diagnostic.config({
 })
 
 local map = vim.keymap.set
--- 0.12 defaults cover the rest: K, grn, gra, grr, gri, grt, gO, [d, ]d, <C-w>d, insert <C-s>
--- gd/gD are set per buffer in LspAttach: without a server the built-in gd/gD still jump
 map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code action (gra)" })
 map("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Rename symbol (grn)" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })

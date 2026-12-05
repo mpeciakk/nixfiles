@@ -1,19 +1,14 @@
--- :TypstPreview — live preview in the browser
 require("typst-preview").setup({
-  -- both are on the wrapper's PATH; naming them skips the plugin's binary download
   dependencies_bin = { tinymist = "tinymist", websocat = "websocat" },
 })
 
--- <leader>cp — the PDF in a herdr pane to the right: tinymist exports it on save (after/lsp/tinymist.lua)
--- and tdf reloads it when the file changes.
-local panes = {} -- pdf path -> herdr pane id
+local pane_by_pdf = {}
 
 local function herdr(args)
   local res = vim.system(vim.list_extend({ "herdr" }, args), { text = true }):wait()
   if res.code ~= 0 then
     return nil, vim.trim(res.stderr)
   end
-  -- pane run answers with nothing
   return res.stdout ~= "" and vim.json.decode(res.stdout) or {}
 end
 
@@ -27,9 +22,9 @@ local function toggle_pdf_pane()
     return
   end
   local pdf = vim.fn.expand("%:p:r") .. ".pdf"
-  if panes[pdf] and herdr({ "pane", "get", panes[pdf] }) then
-    herdr({ "pane", "close", panes[pdf] })
-    panes[pdf] = nil
+  if pane_by_pdf[pdf] and herdr({ "pane", "get", pane_by_pdf[pdf] }) then
+    herdr({ "pane", "close", pane_by_pdf[pdf] })
+    pane_by_pdf[pdf] = nil
     return
   end
   local tdf = vim.fn.exepath("tdf")
@@ -38,14 +33,12 @@ local function toggle_pdf_pane()
     return
   end
   local name = vim.fs.basename(pdf)
-  -- single quotes read the same in nu and bash, but cannot hold a quote
   if name:find("'", 1, true) then
     vim.notify("PDF pane: file name contains a quote: " .. name, vim.log.levels.WARN)
     return
   end
   if not vim.uv.fs_stat(pdf) then
     vim.cmd.write()
-    -- the on-save export goes to the main document when another one was opened first
     local client = vim.lsp.get_clients({ bufnr = 0, name = "tinymist" })[1]
     if client then
       client:request_sync(
@@ -69,8 +62,7 @@ local function toggle_pdf_pane()
     return
   end
   local id = split.result.pane.pane_id
-  panes[pdf] = id
-  -- exec: the pane closes when tdf quits
+  pane_by_pdf[pdf] = id
   herdr({ "pane", "run", id, ("exec '%s' '%s'"):format(tdf, name) })
 end
 

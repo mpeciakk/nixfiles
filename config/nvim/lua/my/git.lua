@@ -36,19 +36,14 @@ gitsigns.setup({
 map("n", "<leader>tb", gitsigns.toggle_current_line_blame, { desc = "Toggle line blame" })
 map("n", "<leader>tw", gitsigns.toggle_word_diff, { desc = "Toggle word diff" })
 
--- Review modes: gitsigns diffs against the same rev as the open review, so its marks match what
--- the review lists. Whatever closes the review (key, :tabclose, :DiffviewClose) restores the base.
--- shortcut: tracks one review; with two open, closing the older keeps the newer's base until it closes.
 local review
-local opening -- base of the review being opened; false = gitsigns default (index)
+local opening_review_base
 
 local function git(args)
   local res = vim.system(vim.list_extend({ "git" }, args), { text = true }):wait()
   return res.code == 0 and vim.trim(res.stdout) or nil
 end
 
--- only buffers of cwd's repo: in a buffer from another repo the rev is missing and gitsigns errors out.
--- shortcut: buffers opened during a review count from the index, fine while reviews are short.
 local function set_base(base)
   local root = git({ "rev-parse", "--show-toplevel" })
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
@@ -64,9 +59,9 @@ end
 require("diffview").setup({
   hooks = {
     view_opened = function(view)
-      if opening ~= nil then
+      if opening_review_base ~= nil then
         review = view
-        set_base(opening or nil)
+        set_base(opening_review_base or nil)
       end
     end,
     view_closed = function(view)
@@ -78,23 +73,19 @@ require("diffview").setup({
   },
 })
 
--- git and diffview both work from cwd, so the rev computed here exists in the repo diffview opens
 local function open_review(rev, base)
   local args = { "-C" .. vim.fn.getcwd() }
   if rev then
     table.insert(args, 1, rev)
   end
-  opening = base
-  -- reset even when opening fails (E11 from the q: window), or the next diffview takes this base
+  opening_review_base = base
   local ok, err = pcall(require("diffview").open, args)
-  opening = nil
+  opening_review_base = nil
   if not ok then
     error(err, 0)
   end
 end
 
--- origin/HEAD, else init.defaultBranch, else main or master as a local branch; else origin/HEAD's
--- remote branch (a clone made with -b has no local default branch)
 local function default_branch()
   local origin = git({ "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD" })
   local candidates = {
@@ -126,12 +117,9 @@ local function review_branch()
     vim.notify(("Review branch: no common ancestor with %s"):format(branch), vim.log.levels.WARN)
     return
   end
-  -- a single rev diffs against the working tree, the same comparison gitsigns makes
   open_review(base, base)
 end
 
--- no rev: unstaged + staged + untracked (the files an agent just created), and staging still works;
--- gitsigns' default index base with staged signs shows the same set
 map("n", "<leader>gd", function()
   open_review(nil, false)
 end, { desc = "Review uncommitted" })

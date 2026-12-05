@@ -2,7 +2,6 @@ local map = vim.keymap.set
 local fzf = require("fzf-lua")
 
 fzf.setup()
--- code actions and other vim.ui.select prompts through the same picker
 fzf.register_ui_select()
 
 map("n", "<leader><space>", fzf.files, { desc = "Files" })

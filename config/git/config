@@ -14,5 +14,4 @@
 	event = pre-commit
 	command = ~/projects/nixfiles/bin/git-stale-index
 [gc]
-	# reflog i index drugiej maszyny (Mutagen) trzymają obiekty, których gc tutaj nie widzi
 	pruneExpire = never

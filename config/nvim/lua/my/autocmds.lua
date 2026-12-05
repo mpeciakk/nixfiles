@@ -7,13 +7,10 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
--- the agent edits files that are open here
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
   group = group,
   callback = function()
-    -- inside an autocmd :checktime is only queued; scheduled it runs right after
     vim.schedule(function()
-      -- E11 in the command-line window
       if vim.fn.getcmdwintype() == "" then
         vim.cmd.checktime()
       end

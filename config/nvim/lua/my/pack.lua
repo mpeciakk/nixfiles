@@ -1,10 +1,8 @@
--- Pure-Lua plugins. Native ones (nvim-treesitter + parsers, blink.cmp) come from the Nix wrapper.
 local specs = {
   "https://github.com/neovim/nvim-lspconfig",
   "https://github.com/stevearc/conform.nvim",
   "https://github.com/nvim-mini/mini.nvim",
   "https://github.com/rafamadriz/friendly-snippets",
-  -- the repo's basename is "nvim"
   { src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
   "https://github.com/folke/which-key.nvim",
   "https://github.com/ibhagwan/fzf-lua",
@@ -15,10 +13,6 @@ local specs = {
   "https://github.com/chomosuke/typst-preview.nvim",
 }
 
--- vim.pack's lock repair writes any plugin dir still on disk back into the lockfile, which both
--- machines share. Before the first vim.pack call reads them, drop dirs that neither the list nor the
--- lockfile names; a dir the lockfile still names would be cloned back on every start.
--- Removing a plugin: drop its line, restart, then vim.pack.del({ name }) so the lockfile forgets it.
 local wanted = {}
 for _, spec in ipairs(specs) do
   wanted[type(spec) == "table" and spec.name or spec:match("[^/]+$")] = true

@@ -1,5 +1,3 @@
--- Neovim runtime and plugins as library, only for this config: loading them delays diagnostics by
--- ~10 s, and other Lua projects have no use for Neovim's API.
 return {
   on_init = function(client)
     local folder = client.workspace_folders and client.workspace_folders[1]

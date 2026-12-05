@@ -24,7 +24,6 @@ window-rule {
     block-out-from "screencast"
 }
 
-// DP-2 runs VRR on-demand (output.kdl): it turns on only while one of these windows is shown
 window-rule {
     match title=".*Minecraft.*"
     match title="^World of Warcraft$"
@@ -36,11 +35,6 @@ layer-rule {
     place-within-backdrop true
 }
 
-// Wyspa (Quickshell island): the shell sets the blur region itself via
-// ext-background-effect; this rule only makes it blur windows (not just the
-// backdrop). No `blur true` and no `saturation` here: either one renders over
-// the whole full-screen surface whenever the shell sets no region (line mode,
-// e.g. over a fullscreen game). The saturation lives in the global `blur`.
 layer-rule {
     match namespace="^wyspa$"
     background-effect {
