@@ -8,7 +8,7 @@
       ripgrep
       bat
       git
-      (python3.withPackages (ps: [ps.pyyaml])) # pyyaml: lint vaulta sprawdza składnię frontmattera
+      (python3.withPackages (ps: [ps.pyyaml]))
       jq
       herdr
       lazygit

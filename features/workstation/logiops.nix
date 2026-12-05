@@ -12,7 +12,6 @@
 in {
   services.logiops = {
     enable = true;
-    # with the default 500 ms logid missed the mouse after boot
     config.io_timeout = 2000.0;
     config.devices = [
       {
@@ -27,8 +26,6 @@ in {
           target = false;
         };
         dpi = 1500;
-        # side buttons (0x53, 0x56) stay native BTN_SIDE/BTN_EXTRA: games bind them as
-        # Button4/5, browsers handle back/forward themselves
         buttons = [
           {
             cid = mkHex "0xc3";

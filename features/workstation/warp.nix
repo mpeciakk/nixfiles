@@ -4,16 +4,12 @@
     openFirewall = false;
   };
   persist.directories."/var/lib/cloudflare-warp" = "0700";
-  # dhcpcd's resolv.conf hook runs `resolvconf -d` (RevertLink) on a link without DHCP DNS, wiping warp-split-dns
   networking.dhcpcd.denyInterfaces = ["CloudflareWARP"];
 
   services.resolved = {
     enable = true;
-    # LLMNR responder and queries on every network; nothing here resolves single-label names through it
     settings.Resolve.LLMNR = false;
-    # mDNS resolves and announces on every link, but nixos-fw drops incoming 5353, so it hears no one
     settings.Resolve.MulticastDNS = false;
-    # no public fallback: if the DHCP/NM hook fails, DNS breaks visibly instead of bypassing AdGuard
     settings.Resolve.FallbackDNS = [];
   };
 

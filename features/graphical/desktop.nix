@@ -4,7 +4,6 @@
   dotfiles,
   ...
 }: {
-  # PDF stays with Helium, which registers itself for it
   xdg.mime.defaultApplications =
     {"inode/directory" = "yazi.desktop";}
     // pkgs.lib.genAttrs (map (t: "image/${t}") ["png" "jpeg" "gif" "webp" "bmp" "avif" "tiff"]) (_: "imv.desktop");
@@ -13,7 +12,7 @@
     packages = with pkgs; [
       kitty
       quickshell
-      glib # gdbus: Wyspa's sleep monitor (no gdbus = the session sleeps unlocked, DESIGN W21)
+      glib
       xwayland-satellite
       cliphist
       wl-clipboard
@@ -23,7 +22,7 @@
       ffmpeg
       playerctl
       imv
-      catppuccin-cursors.mochaDark # theme set in niri config.kdl
+      catppuccin-cursors.mochaDark
       inputs.jfsh.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
@@ -48,7 +47,6 @@
         '';
       }) ["nvim" "uuctl"])
       // {
-        # xdg-open outside a DE ignores Terminal=true and runs yazi without a tty, so the terminal goes into Exec
         "applications/yazi.desktop".text = ''
           [Desktop Entry]
           Type=Application

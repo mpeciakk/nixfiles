@@ -38,7 +38,6 @@
     };
   };
 in {
-  # keyd exits with 15 on SIGTERM, which made every shutdown log a failed unit
   systemd.services.keyd.serviceConfig.SuccessExitStatus = "15";
 
   services.keyd = {
@@ -47,9 +46,6 @@ in {
       ids = ["*" "-0000:0000"];
       inherit settings;
     };
-    # Keychron K8 in Windows mode swaps Alt and Super on both sides compared to Mac mode;
-    # swap them back so the physical layout stays Ctrl, Alt, Super | Super, AltGr.
-    # layer(...) keeps the meta layer above working; altgr keeps Polish AltGr letters.
     keyboards.keychron = {
       ids = ["05ac:024f"];
       settings = lib.recursiveUpdate settings {
