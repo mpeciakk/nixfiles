@@ -4,6 +4,8 @@
     openFirewall = false;
   };
   persist.directories."/var/lib/cloudflare-warp" = "0700";
+  # dhcpcd's resolv.conf hook runs `resolvconf -d` (RevertLink) on a link without DHCP DNS, wiping warp-split-dns
+  networking.dhcpcd.denyInterfaces = ["CloudflareWARP"];
 
   services.resolved = {
     enable = true;
