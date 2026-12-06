@@ -15,6 +15,7 @@
       yazi
       sshfs
       socat
+      poppler-utils
     ];
 
     xdg.config.files =

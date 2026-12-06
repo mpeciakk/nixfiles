@@ -13,6 +13,7 @@
       codex
       nodejs
       bun
+      cf
       uv
       lazydocker
       typescript-language-server
