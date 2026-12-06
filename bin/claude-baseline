@@ -5,7 +5,7 @@ DO = sys.argv[2] if len(sys.argv) > 2 else "2099-01-01"
 ROOT = os.path.expanduser("~/.claude/projects")
 LAP = {"2.1.282", "2.1.284"}; PC = {"2.1.281", "2.1.285", "2.1.286"}
 PRICE = {"opus-5-5": (4, 20, 5, 8, .2), "opus-5": (5, 25, 6.25, 10, .5),
-         "sonnet": (2, 10, 2.5, 4, .2), "haiku": (1, 5, 1.25, 2, .1), "fable": (10, 50, 12.5, 20, .25)}
+         "sonnet": (2, 10, 2.5, 4, .2), "haiku": (1, 5, 1.25, 2, .1), "fable": (8, 40, 10, 16, .2)}
 def price(m):
     for k in ("opus-5-5", "opus-5", "sonnet", "haiku", "fable"):
         if k in (m or ""): return PRICE[k]
