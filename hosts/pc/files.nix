@@ -4,7 +4,7 @@
   hjem.users.m.xdg.config.files."dotfiles/wallpaper-light.png".source = ./wallpaper-light.png;
 
   hjem.users.m.xdg.config.files."niri/output.kdl".text = ''
-    output "DP-2" {
+    output "GIGA-BYTE TECHNOLOGY CO., LTD. M27UP 0x01010101" {
         mode "3840x2160@143.851"
         scale 1.5
         position x=0 y=0
@@ -16,12 +16,6 @@
         mode "1920x1080@144"
         scale 1.0
         position x=2560 y=0
-        transform "90"
-
-        layout {
-            main-axis "vertical"
-            default-column-width { proportion 0.5; }
-        }
     }
   '';
 }
