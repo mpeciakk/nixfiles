@@ -13,11 +13,6 @@ let
 in {
   inherit source;
 
-  subdirs = rel: let
-    entries = builtins.readDir (../. + "/${rel}");
-  in
-    builtins.filter (n: entries.${n} == "directory") (builtins.attrNames entries);
-
   link = dir: names: builtins.listToAttrs (map (n: configEntry "${dir}/${n}") names);
 
   linkDir = dir: builtins.listToAttrs [(configEntry dir)];
