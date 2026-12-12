@@ -74,11 +74,16 @@
     "parport_pc"
     "iwlwifi"
     "cfg80211"
-    "btusb"
   ];
 
   networking.dhcpcd.wait = "background";
-  persist.directories."/var/lib/dhcpcd" = "0755";
+
+  hardware.bluetooth.enable = true;
+
+  persist.directories = {
+    "/var/lib/dhcpcd" = "0755";
+    "/var/lib/bluetooth" = "0700";
+  };
 
   networking.dhcpcd.denyInterfaces = ["veth*" "docker*" "br-*"];
 }

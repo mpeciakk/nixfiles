@@ -227,7 +227,28 @@
         "jfsh": "jfsh",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixos-apple-silicon": "nixos-apple-silicon",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "tether": "tether"
+      }
+    },
+    "tether": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796547190,
+        "narHash": "sha256-9OLGzgC8dA2sKnCdzuPKuqsDrOKUbWXUP+AHEhxKUgw=",
+        "owner": "zackb",
+        "repo": "tether",
+        "rev": "71afa67223100a4db39fe7d482933d688c81a029",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zackb",
+        "repo": "tether",
+        "type": "github"
       }
     }
   },
