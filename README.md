@@ -21,7 +21,7 @@ NixOS flake and dotfiles for two machines. `$HOME` is managed by [hjem](https://
 hosts/<host>/        hardware, disks, per-host files (niri outputs, wallpapers)
 system/              base for every host: Nix, boot, users, shell, persistence
 features/<trait>/    modules enabled by the host's traits
-config/              app configs linked into ~/.config (config/claude: settings.json, CLAUDE.md, agents, hooks, skills/* -> ~/.claude)
+config/              app configs linked into ~/.config (config/claude: settings.json, rules, personal agents and hooks -> ~/.claude)
 bin/                 scripts; those listed in dotfiles.bin go to ~/.local/bin
 lib/                 mkHost and the dotfiles link helpers
 ```
@@ -54,7 +54,7 @@ Not created by the config:
 - btrfs labelled `nixos` with subvolumes `@root`, `@root-blank`, `@nix`, `@home`, `@persist`, `@nixos-state`. It is not encrypted: on `laptop`, `boot.loader.systemd-boot.editor = false` without LUKS does not protect the data, since U-Boot can still boot a USB stick that mounts the disk.
 - `pc` only: the ESP labelled `BOOT` (`laptop` mounts the Asahi ESP by UUID)
 - password hash for `m` in `/persist/secrets/m.passwd` (users are immutable, root is locked)
-- `~/projects/quickshell-dynamic-island` and `~/work/claude/knowledge-transfer` (synced by Mutagen or cloned by hand) before the first switch: hjem links them by absolute path and `hjem-activate@m` fails while they are missing
+- `~/projects/quickshell-dynamic-island`, `~/projects/claude-devflow` (CLAUDE.md, skills, agents and hooks of the Claude Code workflow) and `~/work/claude/knowledge-transfer` (synced by Mutagen or cloned by hand) before the first switch: hjem links them by absolute path and `hjem-activate@m` fails while they are missing
 - `laptop` only: `/persist/etc/machine-id` (`pc` derives it from the DMI UUID). Without it `rollback-root` skips the restore and the laptop gets a new machine-id on every boot. After the first boot:
 
   ```sh

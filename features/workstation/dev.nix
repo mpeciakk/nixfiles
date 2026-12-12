@@ -26,18 +26,43 @@
       python-preference = "only-managed"
     '';
 
-    files =
-      builtins.listToAttrs (map (n: {
-        name = ".claude/${n}";
-        value = {
-          source = dotfiles.source "config/claude/${n}";
-          clobber = true;
-        };
-      }) ["settings.json" "CLAUDE.md" "agents" "hooks"])
-      // builtins.listToAttrs (map (n: {
-        name = ".claude/skills/${n}";
-        value.source = dotfiles.source "config/claude/skills/${n}";
-      }) (dotfiles.subdirs "config/claude/skills"))
+    files = let
+      devflow = n: "/home/m/projects/claude-devflow/${n}";
+      own = n: dotfiles.source "config/claude/${n}";
+      link = source: names:
+        builtins.listToAttrs (map (n: {
+            name = ".claude/${n}";
+            value = {
+              source = source n;
+              clobber = true;
+            };
+          })
+          names);
+    in
+      link devflow (["CLAUDE.md"]
+        ++ map (n: "agents/${n}") ["branch-reviewer.md" "plan-red-team.md"]
+        ++ map (n: "hooks/${n}") ["context-check" "flow-context" "flow-guard" "flow-guard-test" "flow-state" "statusline"]
+        ++ map (n: "skills/${n}") [
+          "development-workflow"
+          "executing-plans"
+          "finishing-a-development-branch"
+          "prompt-master"
+          "requesting-code-review"
+          "systematic-debugging"
+          "using-git-worktrees"
+          "writing-plans"
+          "writing-prose"
+          "writing-skills"
+          "writing-specs"
+        ])
+      // link own [
+        "settings.json"
+        "rules/personal.md"
+        "agents/kt-cold-reader.md"
+        "hooks/prompt-context"
+        "hooks/prompt-context-test"
+        "hooks/herdr-agent-state.sh"
+      ]
       // {".claude/skills/knowledge-transfer".source = "/home/m/work/claude/knowledge-transfer";};
   };
 }
