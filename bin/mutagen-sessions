@@ -61,3 +61,6 @@ ensure cc-projects   "$HOME/.claude/projects" cc/projects   "${git_ign_args[@]}"
 ensure studies       "$HOME/studies"          studies       "${ign_args[@]}" "${git_ign_args[@]}"
 
 ensure zs1           "$HOME/zs1"              zs1           --ignore-vcs
+
+ensure herdr-state   "$HOME/.local/share/herdr-state" herdr-state --ignore='.*.part' \
+  --default-file-mode=0600 --default-directory-mode=0700
