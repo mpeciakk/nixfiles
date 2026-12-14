@@ -13,6 +13,11 @@
           inherit (old.src) url;
           hash = "sha256-SLSCDvhNa3vhOCjVoBg+GiHV1pqhvsZBDQWm0g3/qQI=";
         });
+        preFixup = let
+          ozoneArg = "--add-flags \"\\\${NIXOS_OZONE_WL:+\\\${WAYLAND_DISPLAY:+--ozone-platform-hint=auto}}\"";
+        in
+          lib.throwIfNot (lib.hasInfix ozoneArg old.preFixup) "hosts/laptop/apps.nix: linia ozone w helium.nix się zmieniła — sprawdź upstream i usuń override"
+          (lib.replaceStrings [ozoneArg] [""] old.preFixup);
       }))
     pkgs.brightnessctl
     pkgs.obsidian
