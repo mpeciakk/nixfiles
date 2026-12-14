@@ -1,5 +1,8 @@
 onboarding = false
 
+[experimental]
+pane_history = true
+
 [ui.toast]
 delivery = "system"
 

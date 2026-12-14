@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SYNC=${HERDR_SYNC_DIR:-$HOME/.local/share/herdr-state}
+STATE=${HERDR_SYNC_STATE:-$HOME/.config/herdr}
+HOST=${HERDR_SYNC_HOST:-$(</proc/sys/kernel/hostname)}
+SESSION_ARGS=(${HERDR_SYNC_SESSION:+--session "$HERDR_SYNC_SESSION"})
+FILES=(session.json session-history.json)
+FLUSH_TIMEOUT_S=15
+PAIR_SETTLE_S=1
+KEEP_BACKUPS=10
+
+marker() { cat "$SYNC/takeover/$1" 2>/dev/null || echo 0; }
+
+newest_other() {
+  local best=0 who="" f t
+  for f in "$SYNC"/takeover/*; do
+    [ -f "$f" ] && [ "${f##*/}" != "$HOST" ] || continue
+    t=$(<"$f")
+    if (( t > best )); then best=$t; who=${f##*/}; fi
+  done
+  echo "$best $who"
+}
+
+place() {
+  local src=$1 dst=$2
+  if [ -f "$src" ]; then
+    cp "$src" "$(dirname "$dst")/.$(basename "$dst").part"
+    mv "$(dirname "$dst")/.$(basename "$dst").part" "$dst"
+  else
+    rm -f "$dst"
+  fi
+}
+
+stop_server() { herdr "${SESSION_ARGS[@]}" server stop >/dev/null 2>&1; }
+
+export_state() {
+  sleep "$PAIR_SETTLE_S"
+  mkdir -p "$SYNC/$HOST"
+  for f in "${FILES[@]}"; do place "$STATE/$f" "$SYNC/$HOST/$f"; done
+}
+
+import_from() {
+  local who=$1 backup f
+  if [ ! -f "$SYNC/$who/session.json" ]; then
+    echo "herdr-sync: $who nie ma wyeksportowanej sesji, zostaje lokalna" >&2
+    return
+  fi
+  stop_server || true
+  backup="$STATE/takeover-backups/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$backup"
+  for f in "${FILES[@]}"; do [ ! -f "$STATE/$f" ] || cp "$STATE/$f" "$backup/"; done
+  ls -1d "$STATE"/takeover-backups/*/ | head -n -"$KEEP_BACKUPS" | xargs -r rm -rf
+  for f in "${FILES[@]}"; do place "$SYNC/$who/$f" "$STATE/$f"; done
+  echo "herdr-sync: sesja z $who wczytana, poprzednia lokalna w $backup" >&2
+}
+
+takeover() {
+  timeout "$FLUSH_TIMEOUT_S" mutagen sync flush herdr-state cc-projects >/dev/null 2>&1 ||
+    echo "herdr-sync: brak synchronizacji z hubem, decyduję na stanie lokalnym" >&2
+  local other who
+  read -r other who < <(newest_other)
+  if (( other > $(marker "$HOST") )); then import_from "$who"; fi
+  mkdir -p "$SYNC/takeover"
+  date +%s >"$SYNC/takeover/.$HOST.part"
+  mv "$SYNC/takeover/.$HOST.part" "$SYNC/takeover/$HOST"
+}
+
+guard() {
+  local other who
+  read -r other who < <(newest_other)
+  (( other > $(marker "$HOST") )) || return 0
+  stop_server || return 0
+  notify-send herdr "$who przejął sesję herdra"
+}
+
+case "${1:-}" in
+  takeover) takeover ;;
+  export) export_state ;;
+  guard) guard ;;
+  *) echo "użycie: herdr-sync takeover|export|guard" >&2; exit 2 ;;
+esac
