@@ -22,6 +22,20 @@
     };
   };
 in {
+  systemd.services.herdr-presleep = {
+    description = "herdr-sync presleep";
+    wantedBy = ["sleep.target"];
+    before = ["sleep.target"];
+    path = [pkgs.bash pkgs.herdr pkgs.jq pkgs.mutagen];
+    environment.MUTAGEN_DATA_DIRECTORY = "/home/m/.local/share/mutagen";
+    serviceConfig = {
+      Type = "oneshot";
+      User = "m";
+      ExecStart = "/home/m/.local/bin/herdr-sync presleep";
+      TimeoutStartSec = 40;
+    };
+  };
+
   systemd.user.tmpfiles.users.m.rules = ["d ${stateDir} 0700 - - -"];
 
   hjem.users.m = {

@@ -8,6 +8,7 @@ SESSION_ARGS=(${HERDR_SYNC_SESSION:+--session "$HERDR_SYNC_SESSION"})
 FILES=(session.json session-history.json)
 FLUSH_TIMEOUT_S=15
 PAIR_SETTLE_S=1
+SAVE_WAIT_S=10
 KEEP_BACKUPS=10
 
 marker() { cat "$SYNC/takeover/$1" 2>/dev/null || echo 0; }
@@ -31,6 +32,8 @@ place() {
     rm -f "$dst"
   fi
 }
+
+hub_connected() { [ "$(mutagen sync list --template '{{range .}}{{.Beta.Connected}}{{end}}' "$1" 2>/dev/null)" = true ]; }
 
 stop_server() { herdr "${SESSION_ARGS[@]}" server stop >/dev/null 2>&1; }
 
@@ -74,9 +77,25 @@ guard() {
   notify-send herdr "$who przejął sesję herdra"
 }
 
+presleep() {
+  local id name before
+  read -r id name < <(jq -r 'first(.workspaces[] | select(.custom_name) | "\(.id) \(.custom_name)") // empty' "$STATE/session.json" 2>/dev/null) || return 0
+  [ -n "$id" ] || return 0
+  before=$(date -r "$STATE/session.json" +%s%N)
+  herdr "${SESSION_ARGS[@]}" workspace rename "$id" "$name" >/dev/null 2>&1 || return 0
+  for _ in $(seq $((SAVE_WAIT_S * 2))); do
+    [ "$(date -r "$STATE/session.json" +%s%N)" = "$before" ] || break
+    sleep 0.5
+  done
+  export_state
+  hub_connected herdr-state || return 0
+  timeout "$FLUSH_TIMEOUT_S" mutagen sync flush herdr-state >/dev/null 2>&1 || true
+}
+
 case "${1:-}" in
   takeover) takeover ;;
   export) export_state ;;
   guard) guard ;;
-  *) echo "użycie: herdr-sync takeover|export|guard" >&2; exit 2 ;;
+  presleep) presleep ;;
+  *) echo "użycie: herdr-sync takeover|export|guard|presleep" >&2; exit 2 ;;
 esac
