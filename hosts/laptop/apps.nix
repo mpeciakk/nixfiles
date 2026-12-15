@@ -21,6 +21,6 @@
       }))
     pkgs.brightnessctl
     pkgs.obsidian
-    pkgs.rustdesk
+    pkgs.rustdesk-flutter
   ];
 }
