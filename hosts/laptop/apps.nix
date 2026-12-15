@@ -21,5 +21,6 @@
       }))
     pkgs.brightnessctl
     pkgs.obsidian
+    pkgs.rustdesk
   ];
 }
