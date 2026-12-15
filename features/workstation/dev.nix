@@ -11,6 +11,7 @@
     packages = with pkgs; [
       claude-code
       codex
+      gh
       nodejs
       bun
       cf
