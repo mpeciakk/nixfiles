@@ -59,6 +59,13 @@
   '';
 
   security.rtkit.enable = true;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id.indexOf("org.freedesktop.RealtimeKit1.") == 0 && subject.user == "m") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
