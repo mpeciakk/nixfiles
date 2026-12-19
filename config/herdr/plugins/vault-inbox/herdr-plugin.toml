@@ -1,0 +1,9 @@
+id = "vault-inbox"
+name = "vault-inbox"
+version = "0.1.0"
+min_herdr_version = "0.7.5"
+description = "Starts the vault-inbox Claude Code session in ~/obsidian when the default herdr server starts"
+platforms = ["linux"]
+
+[[startup]]
+command = ["bash", "start.sh"]
