@@ -12,6 +12,8 @@
       claude-code
       codex
       gh
+      terraform
+      ansible-lint
       nodejs
       bun
       cf
