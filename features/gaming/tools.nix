@@ -1,5 +1,9 @@
 {pkgs, ...}: {
   programs.gamemode.enable = true;
+  programs.steam = {
+    enable = true;
+    protontricks.enable = true;
+  };
   boot.kernelModules = ["ntsync"];
   users.users.m.extraGroups = ["gamemode"];
 
