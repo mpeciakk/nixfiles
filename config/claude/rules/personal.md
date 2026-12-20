@@ -24,6 +24,10 @@
 - Don't message other sessions in `/home/m/obsidian` unless I ask; I talk to
   them.
 
+# Evidence
+
+- State a cause only after measuring it; until then call it a hypothesis.
+
 # Files
 
 - Anything I will look at, use or upload goes to the project folder, never
