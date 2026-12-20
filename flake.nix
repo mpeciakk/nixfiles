@@ -36,6 +36,8 @@
       url = "github:zackb/tether";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    rusty-teams.url = "github:danieldaeschle/rusty-teams/107162715ae251d7214648584e32bc299c63ea2d";
   };
 
   outputs = inputs: let
