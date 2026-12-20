@@ -23,3 +23,8 @@
 - `vault-inbox` not listed → the fact stays in the repo; report it next time.
 - Don't message other sessions in `/home/m/obsidian` unless I ask; I talk to
   them.
+
+# Files
+
+- Anything I will look at, use or upload goes to the project folder, never
+  `/tmp` or `~`; temporary dirs hold only your intermediates.
