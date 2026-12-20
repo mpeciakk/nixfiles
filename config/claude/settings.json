@@ -6,21 +6,21 @@
     "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
   },
+  "attribution": {
+    "commit": "AI-assisted, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
+    "pr": "AI-assisted, supervised and reviewed by a human engineer."
+  },
   "permissions": {
     "allow": [
       "Bash(~/.claude/hooks/flow-state:*)",
-      "Bash(~/.claude/skills/requesting-code-review/scripts/review-package:*)"
+      "Bash(~/.claude/skills/requesting-code-review/scripts/review-package:*)",
+      "mcp__ernest__dm"
     ],
     "deny": [
       "ReportFindings",
       "ShareOnboardingGuide"
     ],
     "defaultMode": "auto"
-  },
-  "model": "opus",
-  "attribution": {
-    "commit": "AI-assisted, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
-    "pr": "AI-assisted, supervised and reviewed by a human engineer."
   },
   "skillOverrides": {
     "anthropic-skills:cloudflare": "off",
@@ -250,6 +250,9 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
