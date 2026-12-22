@@ -9,7 +9,21 @@
 
   hjem.users.m = {
     packages = with pkgs; [
-      claude-code
+      (claude-code.override {
+        manifest = {
+          version = "2.1.355";
+          platforms = {
+            linux-x64 = {
+              binary = "claude.zst";
+              checksum = "e0e4c62c5d9c9ae6b8c66104ab3dedca89d8b702fddd21a219a44e4a57a18426";
+            };
+            linux-arm64 = {
+              binary = "claude.zst";
+              checksum = "95a32606169178802aeb6196df14ba3b79dab9ce77c7d10e7ca36f8dbe2ee869";
+            };
+          };
+        };
+      })
       codex
       gh
       terraform
