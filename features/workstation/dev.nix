@@ -76,7 +76,6 @@
         "settings.json"
         "rules/personal.md"
         "agents/kt-cold-reader.md"
-        "agents/general-purpose.md"
         "hooks/prompt-context"
         "hooks/prompt-context-test"
         "hooks/herdr-agent-state.sh"

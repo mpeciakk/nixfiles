@@ -257,7 +257,6 @@
     }
   },
   "autoCompactWindow": 500000,
-  "advisorModel": "fable",
   "promptSuggestionEnabled": false,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
