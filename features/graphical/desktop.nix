@@ -17,7 +17,18 @@
       cliphist
       wl-clipboard
       zed-editor
-      legcord
+      (legcord.overrideAttrs (old: {
+        postPatch =
+          (old.postPatch or "")
+          + ''
+            cat >> src/main.ts <<'EOF'
+
+            app.on("web-contents-created", (_event, contents) => {
+                contents.setWebRTCIPHandlingPolicy("default_public_and_private_interfaces");
+            });
+            EOF
+          '';
+      }))
       mpv
       ffmpeg
       playerctl
