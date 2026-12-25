@@ -28,6 +28,11 @@
             });
             EOF
           '';
+        dontAutoPatchelf = true;
+        buildPhase = builtins.replaceStrings ["autoPatchelf ./dist\n"] ["\n"] old.buildPhase;
+        preInstall = ''
+          gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [pipewire libpulseaudio stdenv.cc.cc.lib]})
+        '';
       }))
       mpv
       ffmpeg
