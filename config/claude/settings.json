@@ -7,9 +7,10 @@
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
   },
   "attribution": {
-    "commit": "AI-assisted, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
-    "pr": "AI-assisted, supervised and reviewed by a human engineer."
+    "commit": "",
+    "pr": "AI-assisted, human reviewed"
   },
+  "autoMemoryEnabled": false,
   "permissions": {
     "allow": [
       "Bash(~/.claude/hooks/flow-state:*)",
@@ -22,6 +23,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "claude-opus-5-6",
   "skillOverrides": {
     "anthropic-skills:cloudflare": "off",
     "anthropic-skills:cloudflare-email-service": "off",
@@ -216,7 +218,10 @@
     "session-report@claude-plugins-official": true,
     "cloudflare@cloudflare": false,
     "codex@openai-codex": true,
-    "antialgorithm@antialgorithm": true
+    "antialgorithm@antialgorithm": true,
+    "frontend-design@anthropic-plugin-directory": true,
+    "mobile-app-design-ios@anthropic-plugin-directory": true,
+    "liquid-glass@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "context7-marketplace": {
@@ -245,7 +250,6 @@
     }
   },
   "feedbackDrafts": "off",
-  "model": "claude-opus-5-6",
   "modelSettings": {
     "claude-sonnet-5-5": {
       "effortLevel": "high",
@@ -260,8 +264,8 @@
       "autoCompactWindow": "auto"
     },
     "claude-opus-5-6": {
-      "autoCompactWindow": "auto",
-      "effortLevel": "high"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
     },
     "claude-sonnet-5-6": {
       "autoCompactWindow": "auto"
