@@ -103,6 +103,7 @@
   persist.directories = {
     "/var/lib/dhcpcd" = "0755";
     "/var/lib/bluetooth" = "0700";
+    "/var/lib/lockdown" = "2775";
   };
 
   networking.dhcpcd.denyInterfaces = ["veth*" "docker*" "br-*"];
