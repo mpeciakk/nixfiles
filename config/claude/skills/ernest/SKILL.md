@@ -1,6 +1,6 @@
 ---
 name: ernest
-description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon". Not for research wanted here, nor for a short one-way message to the user's phone (the `dm` tool of the `ernest` MCP server).
+description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach". Not for research wanted here, nor for a short one-way message to the user's phone (the `dm` tool of the `ernest` MCP server).
 ---
 
 # Ernest
@@ -29,10 +29,12 @@ EOF
 After "brak połączenia" ask the user to look at the app before you repeat the
 order: a second run opens a second case if the first one got through.
 
-## Talking to the user on the phone
+## Talking to the user on the phone or on cards
 
 Starts when the user says so and lasts until their next message in the terminal.
-Work on as usual; the phone gets only a finished job or a decision you cannot go
+The same app opens in the browser on the computer, so "na kartach" works the
+same way while the user sits there.
+Work on as usual; the app gets only a finished job or a decision you cannot go
 on without, one card at a time. Progress stays here, and questions go through
 the script instead of AskUserQuestion.
 
@@ -52,6 +54,20 @@ the script instead of AskUserQuestion.
    that do not apply; a finished job has no question. "W terminalu potwierdzisz"
    holds every push, deploy, deletion and other step that needs the user's
    consent.
+
+   Several independent decisions go on one card, up to 8, the rest on the next
+   one. Replace "Pytanie" and "Warianty" with a numbered list:
+
+   ```
+   Pozycje, każda osobno:
+   1. <nazwa>: <jedno zdanie kontekstu>. Warianty: <A> (polecany) / <B> / <C>
+   2. …
+   ```
+
+   The answer comes back by item number under "Pola karty": the chosen variant,
+   `{"inaczej": "…"}` for the user's own text, `null` or no number at all for a
+   skipped item. A skipped item is not consent to the recommended variant: leave
+   it undone and name it on the next card.
 2. End the turn. The command waits for hours and wakes you when it ends. Its
    first line is the case: `sprawa: <id>`. The next one says what happened:
 
