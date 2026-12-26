@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+readonly url="https://ernest-app.peciak.xyz/v1/commands"
+readonly headers="$HOME/.config/ernest/server.curl"
+readonly projects="$HOME/.claude/projects"
+readonly look_every=10
+readonly send_every=60
+readonly transcript_tail=2000000
+readonly exit_config=78
+
+readonly key='\b(sk-[\w-]{16,}|gh[oprsu]_\w{16,}|github_pat_\w{16,}|glpat-[\w-]{16,}|xox[a-z]-[\w-]{10,}|AKIA[A-Z0-9]{12,}|AIza[\w-]{20,}|AGE-SECRET-KEY-\w{10,}|eyJ[\w-]{15,}\.[\w-]+|[Bb]earer\s+[\w.~+/-]{16,})|-----BEGIN [A-Z ]*PRIVATE'
+readonly word='(hase?ł\w*|passwor[dt]\w*|passwd|token\w*|secret\w*|sekret\w*|api[ _-]?key|klucz\w* api)'
+readonly quotes='["'"'"'„*_`(]*'
+readonly gap='["'"'"'„*_`(\s]*'
+readonly value='[^\s"'"'"'<>`]{8,}'
+readonly mixed_value='(?=[^\s"'"'"'<>/`]*[0-9])(?=[^\s"'"'"'<>/`]*[A-Za-z])[^\s"'"'"'<>/`]{8,}'
+readonly labelled="$word$quotes\\s*[:=]$gap$value"
+readonly described="$word(\\s+[^\\s:=]*[^\\s:=.;]){0,4}?$quotes(\\s*[:=]|\\s+(to|jest|is)\\s)$gap$mixed_value"
+readonly adjacent="$word$quotes\\s+$gap$mixed_value"
+
+readonly normalized='map({
+  id: .sessionId,
+  name: ([.name, (.cwd | split("/") | last)] | map(select(. != null and . != "")) | first),
+  status: (.status // {working: "busy", blocked: "waiting"}[.state] // "idle"),
+  waitingFor,
+  startedAt
+})'
+
+readonly since_when='map(select(.status != "idle")
+  | "\(.id) busy", (select(.status == "waiting") | "\(.id) waiting")
+  | {(.): ($old[.] // $now)}) | add // {}'
+
+readonly last_message='
+def millis: (sub("\\.\\d+Z$"; "Z") | fromdateiso8601) * 1000;
+def prompt: .message.content | if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
+reduce (inputs | fromjson? | select(.isSidechain != true and .isMeta != true and .isCompactSummary != true)) as $entry (null;
+  if $entry.type == "assistant" then
+    ([$entry.message.content[] | select(.type == "text") | .text | select(test("\\S"))] | last) as $text
+    | if $text then {at: ($entry.timestamp | millis), text: $text} else . end
+  elif $entry.type == "user" and ($entry | prompt | test("^(<command-name|<local-command|<bash-|\\[Request interrupted|$)") | not) then
+    {at: ($entry.timestamp | millis), text: ""}
+  else . end)
+| select(. != null) | {($id): .}'
+
+readonly command='
+def secret: test($key) or test($labelled; "i") or test($described; "i") or test($adjacent; "i");
+def question: test("\\?([\\s*!`\"”»)\\]]|$)");
+{type: "sessions", host: $host, sessions: map(
+  ($messages[0][.id] // {at: .startedAt, text: ""}) as $last
+  | {id, name: .name[0:200], status, at: ($since["\(.id) \(.status)"] // $last.at), text: $last.text[0:10000]}
+    + if .waitingFor then {waitingFor} else {} end
+  | if $last.text | secret then .text = null | if $last.text | question then .status = "waiting" else . end else . end
+)}'
+
+noted=""
+note() {
+  [[ $1 == "$noted" ]] || echo "$1"
+  noted=$1
+}
+
+messages() {
+  local id transcript
+  for id in $(jq -r '.[] | select(.status != "busy") | .id' <<<"$1"); do
+    transcript=$(ls -t -- "$projects"/*/"$id.jsonl" 2>/dev/null | head -1)
+    [[ -z $transcript ]] || tail -c "$transcript_tail" -- "$transcript" | jq -nRc --arg id "$id" "$last_message"
+  done | jq -s 'add // {}'
+}
+
+send() {
+  jq -c --arg host "$HOSTNAME" --arg key "$key" --arg labelled "$labelled" --arg described "$described" --arg adjacent "$adjacent" \
+    --argjson since "$since" --slurpfile messages <(messages "$1") "$command" <<<"$1" |
+    curl -sS -K "$headers" --max-time 20 --json @- -o /dev/null -w '%{http_code}' "$url" 2>/dev/null
+}
+
+if [[ ! -r $headers ]]; then
+  echo "Brak $headers. Tworzy go Maciej: README repo ernest, „Zlecanie z terminala”." >&2
+  exit "$exit_config"
+fi
+
+since="{}"
+sent=""
+sent_at=0
+while true; do
+  if ! sessions=$(claude agents --json 2>/dev/null | jq -c "$normalized"); then
+    note "claude agents --json nie oddaje listy sesji"
+  elif [[ $sessions != "$sent" ]] || ((SECONDS - sent_at >= send_every)); then
+    since=$(jq -c --argjson old "$since" --argjson now "$(date +%s%3N)" "$since_when" <<<"$sessions")
+    status=$(send "$sessions")
+    note "serwer Ernesta: $status"
+    [[ $status != 200 ]] || { sent=$sessions sent_at=$SECONDS; }
+  fi
+  sleep "$look_every"
+done
