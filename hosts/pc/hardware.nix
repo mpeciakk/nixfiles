@@ -74,6 +74,7 @@
     };
   };
   services.acpid.enable = false;
+  services.usbmuxd.enable = true;
   environment.sessionVariables = {
     __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
   };
