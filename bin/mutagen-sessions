@@ -56,7 +56,7 @@ ensure() {
 ensure proj-projects "$HOME/projects"         proj/projects "${ign_args[@]}" "${git_ign_args[@]}"
 ensure proj-work     "$HOME/work"             proj/work     "${ign_args[@]}" "${git_ign_args[@]}"
 ensure obsidian      "$HOME/obsidian"         obsidian      "${git_ign_args[@]}"
-ensure cc-projects   "$HOME/.claude/projects" cc/projects   "${git_ign_args[@]}"
+ensure cc-projects   "$HOME/.claude/projects" cc/projects   "${git_ign_args[@]}" --watch-polling-interval=30
 
 ensure studies       "$HOME/studies"          studies       "${ign_args[@]}" "${git_ign_args[@]}"
 
