@@ -46,12 +46,12 @@ case ${1:-} in
     jq -n --arg id "$(uuidgen)" --rawfile text /dev/stdin '{id: $id, type: "new_case", text: $text}' | send
     echo "Sprawa ruszyła."
     ;;
-  pytaj)
+  pytaj | powiadom)
     thread=${2:-$(uuidgen)}
     report=$(uuidgen)
     jq -n --arg id "$report" --arg thread "$thread" --arg from "$from" --rawfile text /dev/stdin '{id: $id, type: "report", thread: $thread, from: $from, text: $text}' | send
     echo "sprawa: $thread"
-    wait_for_reply "report=$report"
+    [[ $1 == powiadom ]] || wait_for_reply "report=$report"
     ;;
   kroki)
     thread=${2:-$(uuidgen)}
@@ -70,5 +70,5 @@ case ${1:-} in
     jq -n --arg id "$(uuidgen)" --arg thread "${2:?podaj sprawę}" '{id: $id, type: "close", thread: $thread}' | send
     echo "Domknięta."
     ;;
-  *) die "Użycie: ernest zlec | pytaj [sprawa] | kroki [sprawa] | czekaj <sprawa> | gdzie <sprawa> | domknij <sprawa>; tekst albo lista kroków na wejściu" ;;
+  *) die "Użycie: ernest zlec | pytaj [sprawa] | powiadom [sprawa] | kroki [sprawa] | czekaj <sprawa> | gdzie <sprawa> | domknij <sprawa>; tekst albo lista kroków na wejściu" ;;
 esac
