@@ -4,6 +4,7 @@ set -euo pipefail
 readonly server="https://ernest-app.peciak.xyz/v1"
 readonly headers="$HOME/.config/ernest/server.curl"
 readonly retry_after=5
+readonly from="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)") na $(hostname)"
 
 die() {
   echo "$1" >&2
@@ -19,7 +20,7 @@ send() {
 wait_for_reply() {
   local response status body
   while true; do
-    response=$(curl -sS -K "$headers" --max-time 60 -w '\n%{http_code}' "$server/answer?report=$1" 2>/dev/null) || response=$'\n000'
+    response=$(curl -sS -K "$headers" --max-time 60 -w '\n%{http_code}' "$server/answer?$1" 2>/dev/null) || response=$'\n000'
     status=${response##*$'\n'}
     body=${response%$'\n'*}
     case $status in
@@ -32,6 +33,12 @@ wait_for_reply() {
   done
 }
 
+show_step() {
+  local response
+  response=$(curl -sS -K "$headers" --max-time 20 "$server/step?thread=$1") || die "Brak połączenia z serwerem Ernesta."
+  jq -er '.step // .error' <<<"$response"
+}
+
 [[ -r $headers ]] || die "Brak $headers. Tworzy go Maciej: README repo ernest, „Zlecanie z terminala”."
 
 case ${1:-} in
@@ -42,14 +49,26 @@ case ${1:-} in
   pytaj)
     thread=${2:-$(uuidgen)}
     report=$(uuidgen)
-    from="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)") na $(hostname)"
     jq -n --arg id "$report" --arg thread "$thread" --arg from "$from" --rawfile text /dev/stdin '{id: $id, type: "report", thread: $thread, from: $from, text: $text}' | send
     echo "sprawa: $thread"
-    wait_for_reply "$report"
+    wait_for_reply "report=$report"
+    ;;
+  kroki)
+    thread=${2:-$(uuidgen)}
+    jq --arg id "$(uuidgen)" --arg thread "$thread" --arg from "$from" '{id: $id, type: "steps", thread: $thread, from: $from, title, steps}' | send
+    echo "sprawa: $thread"
+    show_step "$thread"
+    ;;
+  czekaj)
+    wait_for_reply "steps=${2:?podaj sprawę}"
+    jq -n --arg id "$(uuidgen)" --arg thread "$2" '{id: $id, type: "heard", thread: $thread}' | send 2>/dev/null || true
+    ;;
+  gdzie)
+    show_step "${2:?podaj sprawę}"
     ;;
   domknij)
     jq -n --arg id "$(uuidgen)" --arg thread "${2:?podaj sprawę}" '{id: $id, type: "close", thread: $thread}' | send
     echo "Domknięta."
     ;;
-  *) die "Użycie: ernest zlec | pytaj [sprawa] | domknij <sprawa>; tekst na wejściu" ;;
+  *) die "Użycie: ernest zlec | pytaj [sprawa] | kroki [sprawa] | czekaj <sprawa> | gdzie <sprawa> | domknij <sprawa>; tekst albo lista kroków na wejściu" ;;
 esac

@@ -1,13 +1,14 @@
 ---
 name: ernest
-description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach". Not for research wanted here, nor for a short one-way message to the user's phone (the `dm` tool of the `ernest` MCP server).
+description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach" — or when you are about to give the user three or more steps to do by hand at a device: cables, terminals, a relay, a router, a disk ("podłączam przekaźnik, prowadź mnie"). Not for steps clicked through in a program, also on a remote computer, nor for research wanted here, nor for a short one-way message to the user's phone (the `dm` tool of the `ernest` MCP server).
 ---
 
 # Ernest
 
 Ernest is the user's assistant on a server, with an app on the user's phone.
-The script `~/.claude/skills/ernest/ernest` hands him a job, or carries a
-question from this session to the phone and the answer back. All texts are in
+The script `~/.claude/skills/ernest/ernest` hands him a job, carries a
+question from this session to the phone and the answer back, or leads the user
+through steps at a device. All texts are in
 Polish, without secrets. A message that begins "Nie wysłane" means nothing got
 through: show it.
 
@@ -82,6 +83,54 @@ the script instead of AskUserQuestion.
    finish the rest and name them on the next card.
 4. The user writes in the terminal: stop the background command, run
    `~/.claude/skills/ernest/ernest domknij <id>`, and answer in the terminal.
+
+## Steps by hand at a device
+
+Starts by itself when you are about to give at least three such steps. The phone
+shows one step with its data, and "Zrobione" brings the next one at once,
+without you. The card lives beside the terminal until the work ends: the user's
+message in the terminal does not end it.
+
+1. Send the whole list, then say in one sentence that the steps are on the phone,
+   without repeating them:
+
+   ```sh
+   ~/.claude/skills/ernest/ernest kroki <<'EOF'
+   {"title": "Stanowisko testowe PLC",
+    "steps": [
+      {"title": "Wyłącz zasilacz 24 V"},
+      {"title": "Podłącz przekaźnik PK-1P",
+       "table": {"head": ["Od", "Do"], "rows": [["Y1", "zacisk 1"], ["zacisk 3", "0 V"]]},
+       "text": "Zacisków 2 i 10 nie podłączasz."},
+      {"title": "Sprawdź przed włączeniem", "text": "Między +24 V a 0 V nie ma zwarcia."}]}
+   EOF
+   ```
+
+   The outer `title` names the work. A step is what the user does between two
+   looks at the phone; switching the power off and checking before switching it on
+   are steps of their own. Its `title` says what to do in a few words. `table`,
+   with 2 or 3 columns, holds connections and settings; `text` holds what to check
+   or avoid. Both are optional, other fields are refused.
+
+   It prints `sprawa: <id>` and the current step. After "Nie wysłane" give the
+   steps here.
+2. Run `~/.claude/skills/ernest/ernest czekaj <id>` as a background command, with
+   no timeout, and end the turn. It ends only when there is something for you:
+
+   | Line | What to do |
+   |---|---|
+   | `Krok 3 z 6: …`, then `Maciej: …` | Something is wrong at that step. First run `czekaj <id>` again, because until then the app refuses the next message, then answer here. |
+   | `Koniec: …` | All steps are done. Check what you can check from here and give the result. |
+   | `Domknięta przed końcem. …` | The user stopped the work. Wait for them here. |
+   | nothing, the command was stopped | Run `czekaj <id>` again. |
+
+3. The user writes here while the work goes on: run
+   `~/.claude/skills/ernest/ernest gdzie <id>` before you answer, to know which step
+   they are on. `czekaj` keeps running.
+4. The plan changed, or something is missing after the end: send the whole new list
+   with `ernest kroki <id>`. Steps already done stay word for word, and a correction
+   to one of them goes in as a new step ("Przepnij Y1 z zacisku 1 na 3"). After the
+   end also run `czekaj <id>` again.
 
 ## Access
 
