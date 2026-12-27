@@ -45,6 +45,14 @@ synced() {
   report=$(mutagen-check -f -w 60 2>&1) || die "$1 $(grep ✗ <<<"$report" || tail -n 1 <<<"$report")"
 }
 
+shared_with_pc() {
+  local root
+  while read -r root; do
+    [[ -z $root || $1/ != "$root"/* ]] || return 0
+  done < <(mutagen sync list --template '{{range .}}{{println .Alpha.Path}}{{end}}')
+  return 1
+}
+
 take_back() {
   synced "Nie wiem, czy pc już zaczął. Nie ruszaj plików. Synchronizacja z serwerem nie doszła:"
   [[ -e $order ]] || die "pc już zaczął tę pracę. Nie ruszaj plików."
@@ -85,9 +93,11 @@ case ${1:-} in
     ;;
   przenies)
     task=$(cat)
+    cwd=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+    shared_with_pc "$cwd" || die "Nie przeniesione, zlecenia nie ma. $cwd nie synchronizuje się z pc."
     synced "Nie przeniesione, zlecenia nie ma. Synchronizacja z serwerem nie doszła:"
     mkdir -p "${order%/*}"
-    claude agents --json | jq --arg id "$CLAUDE_CODE_SESSION_ID" --arg cwd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" --arg task "$task" \
+    claude agents --json | jq --arg id "$CLAUDE_CODE_SESSION_ID" --arg cwd "$cwd" --arg task "$task" \
       '{id: $id, cwd: $cwd, name: ((map(select(.sessionId == $id))[0].name) // ($cwd | split("/") | last)), task: $task}' >"$order.part"
     mv "$order.part" "$order"
     (synced "Zlecenie nie doszło na serwer.") || { take_back; die "Nie przeniesione, zlecenie cofnięte."; }

@@ -15,14 +15,14 @@ readonly retry_after=30
 
 readonly cut_off='
 select(.state != "stopped" and any(.respawnFlags[]?; endswith($moved)) and (.sessionId | IN($live[]) | not))
-| select(.tempo == "active" or (.inFlight.tasks // 0) > 0 and any(.fan[]?; .label | contains("skills/ernest/ernest ") | not))
+| select(.tempo == "active" or (.inFlight.tasks // 0) > 0 and any(.fan[]? | select(.kind != "todo"); .label | contains("skills/ernest/ernest ") | not))
 | {id: .sessionId, cwd, name: (.name | rtrimstr($moved)), task: "to, co przerwało wyłączenie pc"}'
 
 readonly rules='Jesteś kopią tej rozmowy, uruchomioną w tle na pc. Rozmowa na laptopie jest odłożona, a procesy, które tam działały, nie przeszły. Zasada, że po wiadomości użytkownika najpierw uruchamiasz „ernest cofnij”, dotyczy tylko laptopa: Ty jej nie stosuj.
 
 Zasady tej pracy:
 - Pracuj w tym katalogu, na zastanych niezacommitowanych zmianach.
-- Rób zmiany i testy. Commit, push, PR i wdrożenie czekają na użytkownika przy pc, także gdy każe je skill albo plan. Podpisu commita nie obchodź.
+- Rób zmiany i testy. Commit, push, PR i wdrożenie czekają na użytkownika przy pc, także gdy każe je skill, plan albo to zlecenie. Podpisu commita nie obchodź.
 - Użytkownika nie ma przy komputerze. Wynik i pytania wysyłaj na telefon skillem ernest, tak jak w „Talking to the user on the phone”.
 - Na karcie z wynikiem pod „W terminalu potwierdzisz” wypisz to, co czeka na jego zgodę, i polecenie, które otwiera tę sesję na pc: claude attach, a po nim pierwsze 8 znaków z $CLAUDE_CODE_SESSION_ID.
 
@@ -50,7 +50,7 @@ read_item() {
 
 launch() {
   cd "$cwd" 2>/dev/null || { echo "na pc nie ma katalogu $cwd"; return 1; }
-  ! git rev-parse --git-dir &>/dev/null || git reset -q || return
+  ! git rev-parse --git-dir &>/dev/null || git reset -q -- :/ || return
   claude --bg --resume "$id" "$@"
 }
 
@@ -64,10 +64,10 @@ start() {
     return
   fi
   result="Projekt: ${cwd##*/}
-Zrobione: nic, rozmowa „${name}” nie ruszyła na pc.
+Zrobione: rozmowa „${name}” nie ruszyła teraz na pc.
 Powód: $result
 Do dokończenia: $task
-W terminalu potwierdzisz: na pc uruchom $(printf 'cd %q && claude --resume %q' "$cwd" "$id")$by_hand"
+W terminalu potwierdzisz: na pc uruchom $(printf 'cd %q; claude --resume %q' "$cwd" "$id")$by_hand"
   until "$ernest" powiadom <<<"$result"; do sleep "$retry_after"; done
 }
 
