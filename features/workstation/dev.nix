@@ -33,6 +33,8 @@
       cf
       uv
       lazydocker
+      k9s
+      kubectl
       typescript-language-server
       typescript
       pyright
