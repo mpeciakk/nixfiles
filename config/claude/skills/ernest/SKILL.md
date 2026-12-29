@@ -1,6 +1,6 @@
 ---
 name: ernest
-description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach" — or closes the laptop and wants this conversation to go on on the desktop — "przenieś to na pc", "zamykam laptopa, dokończ na pc" — or when you are about to give the user three or more steps to do by hand at a device: cables, terminals, a relay, a router, a disk ("podłączam przekaźnik, prowadź mnie"). Not for steps clicked through in a program, also on a remote computer, nor for research wanted here, nor for a short one-way message to the user's phone (the `dm` tool of the `ernest` MCP server).
+description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach" — or closes the laptop and wants this conversation to go on on the desktop — "przenieś to na pc", "zamykam laptopa, dokończ na pc" — or when you are about to give the user three or more steps to do by hand at a device: cables, terminals, a relay, a router, a disk ("podłączam przekaźnik, prowadź mnie") — or asks for a short one-way message on the phone — "daj znać na telefon, jak skończysz", "napisz mi na telefon". Not for steps clicked through in a program, also on a remote computer, nor for research wanted here.
 ---
 
 # Ernest
@@ -29,6 +29,19 @@ EOF
 "Sprawa ruszyła." means the case is running: say so in one sentence and go on.
 After "brak połączenia" ask the user to look at the app before you repeat the
 order: a second run opens a second case if the first one got through.
+
+## A short message to the phone
+
+```sh
+~/.claude/skills/ernest/ernest powiadom <<'EOF'
+Build skończony, testy 54/54.
+EOF
+```
+
+Ernest lays the text out as a card with a notification. The command returns at
+once with `sprawa: <id>`, and no answer comes back to this session: Ernest
+handles it himself. The next message on the same matter goes to the same case:
+`ernest powiadom <id>`. When you need an answer, use `pytaj` below.
 
 ## Talking to the user on the phone or on cards
 
