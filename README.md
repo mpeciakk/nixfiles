@@ -11,7 +11,7 @@ NixOS flake and dotfiles for two machines. `$HOME` is managed by [hjem](https://
 
 - **Ephemeral root**: an initrd service resets btrfs `@root` from `@root-blank` on every boot and keeps old roots in `@root-old`; each boot keeps the 10 newest of those (by subvolume ID) and deletes the rest. Only `@nix`, `@home`, `@persist` and `@nixos-state` survive; system state goes to `/persist` through `persist.directories` bind mounts.
 - **Desktop**: [niri](https://github.com/barrulus/biri) (biri fork) under uwsm, greetd + tuigreet, Quickshell shell from a separate repo (`~/projects/quickshell-dynamic-island`).
-- **Shell**: nushell with atuin, zoxide and carapace; sudo-rs instead of sudo. `m` is in the `docker` group, which is root without a password: any process running as `m` can `docker run -v /:/h` and bypass sudo-rs.
+- **Shell**: nushell with atuin, zoxide and carapace; sudo-rs instead of sudo.
 - **Live dotfiles**: `config/` and `bin/` are symlinked to the repo checkout, not the store, so edits apply without a rebuild.
 - **Two-machine sync**: Mutagen daemon; `mutagen-sessions` creates the sync sessions. `.git/index` stays per machine, so a global pre-commit hook (`bin/git-stale-index`) refuses to commit from an index older than a HEAD moved by the other machine.
 - **herdr handover**: a bare `herdr` runs `herdr-sync takeover` first. It loads the other machine's saved session (layout, pane screens as of that machine's last herdr save, Claude resume ids) when that machine ran `herdr` more recently, by the takeover timestamps in `~/.local/share/herdr-state/takeover/` (Mutagen session `herdr-state`), not by file mtimes. A user path unit exports `session.json` with `session-history.json` on every herdr save; another stops the local server, with a notification, once the other machine takes over. Before suspend, `herdr-presleep.service` forces a save (renames a workspace to its own name), exports and flushes, so the other machine gets current pane screens. Processes do not move. Replaced local state goes to `~/.config/herdr/takeover-backups/` (10 newest).
@@ -52,7 +52,7 @@ find ~/.config ~/.local/bin ~/.claude -xtype l -lname '/home/m/projects/nixfiles
 
 Not created by the config:
 
-- btrfs labelled `nixos` with subvolumes `@root`, `@root-blank`, `@nix`, `@home`, `@persist`, `@nixos-state`. It is not encrypted: on `laptop`, `boot.loader.systemd-boot.editor = false` without LUKS does not protect the data, since U-Boot can still boot a USB stick that mounts the disk.
+- btrfs labelled `nixos` with subvolumes `@root`, `@root-blank`, `@nix`, `@home`, `@persist`, `@nixos-state`.
 - `pc` only: the ESP labelled `BOOT` (`laptop` mounts the Asahi ESP by UUID)
 - password hash for `m` in `/persist/secrets/m.passwd` (users are immutable, root is locked)
 - `~/projects/quickshell-dynamic-island`, `~/projects/claude-devflow` (CLAUDE.md, skills, agents and hooks of the Claude Code workflow) and `~/work/claude/knowledge-transfer` (synced by Mutagen or cloned by hand) before the first switch: hjem links them by absolute path and `hjem-activate@m` fails while they are missing
