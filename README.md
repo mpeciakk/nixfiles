@@ -39,6 +39,8 @@ nh os build                                   # build only
 nix fmt                                       # alejandra
 ```
 
+Update `nixpkgs` and `aurora` in one go (`nix flake update`): `laptop` runs on Aurora's nixpkgs, but its niri is built from ours and loads Aurora's Mesa, so their glibc versions must not drift apart.
+
 Run `git add` on a new file in `config/` or `bin/` before rebuilding: the flake sees only tracked files, and a missing link target fails evaluation.
 
 After deleting a linked file (here or on the other host), remove its dangling link before switching, or hjem activation fails:

@@ -28,7 +28,7 @@ send_from_pc() {
   cache_files "$cache" "$toplevel" >"$files" || die "w $cache nie ma całego domknięcia $toplevel"
 
   local options=(-o ControlMaster=auto -o ControlPersist=yes -o "ControlPath=$control/%C"
-    -o "UserKnownHostsFile=$control/known_hosts" -o StrictHostKeyChecking=accept-new)
+    -o "UserKnownHostsFile=$control/known_hosts" -o StrictHostKeyChecking=ask)
   local push=(rsync -aH --info=progress2 -e "ssh ${options[*]}" "--rsync-path=nix shell nixpkgs#rsync -c rsync")
   # shellcheck disable=SC2029
   ssh "${options[@]}" "$target" "mkdir -p $staging/home $staging/nix-cache"
@@ -43,8 +43,12 @@ send_from_pc() {
   ssh -t "${options[@]}" "$target" "sudo bash $staging/$(basename "$0") --on-laptop $toplevel"
 }
 
+nixos_install_keeping_stage2() {
+  AURORA_DEVICE_TREE_ESP=/nonexistent AURORA_STAGE2_HELPER=true nixos-install "$@"
+}
+
 install_on_laptop() {
-  local toplevel=$1 src root_dev luks esp top subvol other answer
+  local toplevel=$1 src root_dev luks esp top subvol label other answer
   src=$(cd "$(dirname "$0")" && pwd)
   [ "$(id -u)" = 0 ] || die "ta część wymaga roota"
 
@@ -57,8 +61,11 @@ install_on_laptop() {
   esp=$(findmnt -nvo SOURCE /boot/efi) || die "brak /boot/efi"
   [ "$(blkid -s LABEL -o value "$esp")" = "$esp_label" ] || die "partycja EFI $esp ma inną etykietę niż $esp_label"
   [ -s /boot/efi/m1n1/boot.bin ] || die "$esp nie ma m1n1/boot.bin"
-  for other in $(blkid -t LABEL=nixos -o device); do
-    [ "$(realpath "$other")" = "$(realpath "$root_dev")" ] || die "$other to drugi btrfs o etykiecie nixos (stary system?)"
+  for label in nixos nixos-luks "$esp_label"; do
+    for other in $(blkid -t "LABEL=$label" -o device); do
+      [[ " $(realpath "$root_dev" "$luks" "$esp" | xargs) " == *" $(realpath "$other") "* ]] ||
+        die "$other to druga partycja o etykiecie $label (stary system?)"
+    done
   done
   (cd "$src" && sha256sum --check --ignore-missing --quiet SHA256SUMS) || die "backup nie zgadza się z sumami"
 
@@ -117,15 +124,13 @@ install_on_laptop() {
     sync -f /mnt/boot
     mv /mnt/boot/EFI/aurora-grub/grub.efi.new /mnt/boot/EFI/aurora-grub/grub.efi
   fi
-  nixos-install --root /mnt --system "$toplevel" --no-root-passwd --no-channel-copy
+  nixos_install_keeping_stage2 --root /mnt --system "$toplevel" --no-root-passwd --no-channel-copy
   printf 'title Aurora\nefi /EFI/aurora-grub/grub.efi\n' >/mnt/boot/loader/entries/aurora.conf
 
   echo "[5/5] stan Touch ID"
   find /var/lib -mindepth 1 -maxdepth 1 \( -name 'aurora-sep*' -o -name 'apple-sep*' -o -name fprint \) \
     -exec cp -a -t /mnt/persist/var/lib/ {} +
   echo "install apple_sep /run/current-system/sw/bin/false" >/etc/modprobe.d/sep-moved-to-nixfiles.conf
-  [ ! -e /mnt/boot/aura-try ] || [ -n "$(ls /mnt/persist/var/lib/aurora-stage2/attempts)" ] ||
-    die "próba Stage 2 na ESP nie ma zapisu w /persist, nie restartuj"
   umount -R /mnt
   sync
   df -h /boot/efi
