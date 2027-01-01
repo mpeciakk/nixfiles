@@ -4,6 +4,11 @@
     allowDiscards = true;
   };
 
+  boot.initrd.systemd.services.aurora-vendor-firmware = {
+    unitConfig.DefaultDependencies = false;
+    wants = ["cryptsetup-pre.target"];
+  };
+
   boot.initrd.systemd.units."dev-disk-by\\x2dlabel-nixos.device" = {
     overrideStrategy = "asDropin";
     text = ''
