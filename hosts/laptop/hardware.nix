@@ -58,8 +58,6 @@
   '';
 
   powerManagement.cpuFreqGovernor = null;
-  boot.initrd.kernelModules = ["apple_soc_cpufreq"];
-  systemd.tmpfiles.rules = ["w /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq - - - - 1752000"];
 
   powerManagement.powerDownCommands = ''
     echo "s2idle-log przed snem: $(cat /sys/class/power_supply/macsmc-battery/capacity)% $(cat /sys/class/power_supply/macsmc-battery/energy_now)uWh"
