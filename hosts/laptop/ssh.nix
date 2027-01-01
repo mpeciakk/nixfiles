@@ -1,4 +1,5 @@
 {
+  aurora.openssh.startAtBoot = true;
   services.openssh = {
     enable = true;
     openFirewall = false;

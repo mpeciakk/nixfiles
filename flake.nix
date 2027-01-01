@@ -27,10 +27,7 @@
       inputs.home-manager.follows = "";
     };
 
-    nixos-apple-silicon = {
-      url = "github:nix-community/nixos-apple-silicon";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
 
     tether = {
       url = "github:zackb/tether";
@@ -43,8 +40,7 @@
   outputs = inputs: let
     mylib = import ./lib {inherit inputs;};
   in {
-    nixosConfigurations = import ./hosts {inherit mylib;};
-    packages.aarch64-linux.installer = inputs.nixos-apple-silicon.packages.aarch64-linux.installer-bootstrap;
+    nixosConfigurations = import ./hosts {inherit inputs mylib;};
     formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.alejandra;
     formatter.aarch64-linux = inputs.nixpkgs.legacyPackages.aarch64-linux.alejandra;
   };

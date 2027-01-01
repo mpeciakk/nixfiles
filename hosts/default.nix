@@ -1,4 +1,7 @@
-{mylib}:
+{
+  inputs,
+  mylib,
+}:
 builtins.mapAttrs mylib.mkHost {
   pc = {
     system = "x86_64-linux";
@@ -6,6 +9,7 @@ builtins.mapAttrs mylib.mkHost {
   };
   laptop = {
     system = "aarch64-linux";
+    nixpkgs = inputs.aurora.inputs.nixpkgs;
     traits = ["graphical" "workstation"];
   };
 }

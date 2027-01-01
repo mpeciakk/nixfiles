@@ -9,8 +9,9 @@ in {
   mkHost = name: {
     system,
     traits ? [],
+    nixpkgs ? inputs.nixpkgs,
   }:
-    lib.nixosSystem {
+    nixpkgs.lib.nixosSystem {
       specialArgs = {
         inherit inputs;
         dotfiles = import ./dotfiles.nix;
