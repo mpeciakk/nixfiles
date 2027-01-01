@@ -19,7 +19,7 @@
   aurora.desktop = "minimal";
   aurora.kbdLight.enable = false;
 
-  boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
+  boot.loader.systemd-boot.configurationLimit = lib.mkForce 2;
   boot.loader.systemd-boot.editor = false;
 
   boot.kernelParams = [
