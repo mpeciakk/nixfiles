@@ -52,6 +52,11 @@
     ];
   });
 
+  system.activationScripts.firmware-fallback.text = ''
+    mkdir -p /lib
+    ln -sfn /run/current-system/firmware /lib/firmware
+  '';
+
   powerManagement.cpuFreqGovernor = null;
   boot.initrd.kernelModules = ["apple_soc_cpufreq"];
   systemd.tmpfiles.rules = ["w /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq - - - - 1752000"];
