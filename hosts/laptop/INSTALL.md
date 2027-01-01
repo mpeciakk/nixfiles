@@ -11,9 +11,11 @@ Aurora Installer zakłada zaszyfrowany dysk i swój mały system, a `install.sh`
 
 ## 1. macOS
 
-Najpierw stary Linux: w Aurora Installerze otwórz menu Installation i wybierz **Erase Linux…**. To kasuje go bezpowrotnie, więc dopiero po kompletnym backupie. Jego miejsce wraca do macOS, a dwa systemy o tych samych etykietach zatrzymałyby skrypt.
+Zaktualizuj macOS do 27.2 lub nowszego: System Settings → General → Software Update. Na starszym Aurora Installer odmówi, bo na tym modelu (J413) stawia Linuksa na firmwarze z 27.2. Aktualizacja podnosi firmware całego Maca, a obecnego Linuksa nikt na nim nie sprawdzał, dlatego backup musi być kompletny już przed nią.
 
-Potem wybierz:
+Potem stary Linux: w Aurora Installerze otwórz menu Installation i wybierz **Erase Linux…**. To kasuje go bezpowrotnie, więc dopiero po kompletnym backupie. Jego miejsce wraca do macOS, a dwa systemy o tych samych etykietach zatrzymałyby skrypt.
+
+Na końcu wybierz:
 
 - system: **Aurora NixOS**, pulpit: **Minimal (shell)**;
 - **Encrypt**: włączone. Bez szyfrowania skrypt odmówi i trzeba instalować od nowa;
