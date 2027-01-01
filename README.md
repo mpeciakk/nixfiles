@@ -5,11 +5,11 @@ NixOS flake and dotfiles for two machines. `$HOME` is managed by [hjem](https://
 | Host | Hardware | Traits |
 |---|---|---|
 | `pc` | x86_64 desktop, NVIDIA, [CachyOS kernel](https://github.com/xddxdd/nix-cachyos-kernel) | `graphical` `workstation` `gaming` |
-| `laptop` | MacBook Air M2, [Asahi](https://github.com/nix-community/nixos-apple-silicon) | `graphical` `workstation` |
+| `laptop` | MacBook Air M2, [Aurora](https://github.com/aurora-silicon/nixos-aurora), encrypted disk | `graphical` `workstation` |
 
 ## Highlights
 
-- **Ephemeral root**: an initrd service resets btrfs `@root` from `@root-blank` on every boot and keeps old roots in `@root-old`; each boot keeps the 10 newest of those (by subvolume ID) and deletes the rest. Only `@nix`, `@home`, `@persist` and `@nixos-state` survive; system state goes to `/persist` through `persist.directories` bind mounts.
+- **Ephemeral root**: an initrd service resets btrfs `@root` from `@root-blank` on every boot and keeps old roots in `@root-old`; each boot keeps the 10 newest of those (by subvolume ID) and deletes the rest. Only `@nix`, `@home`, `@persist` and `@nixos-state` survive; system state goes to `/persist` through `persist.directories` bind mounts. On `laptop` all of `/var/lib` is persistent, because Touch ID keeps its state in files directly under it.
 - **Desktop**: [niri](https://github.com/barrulus/biri) (biri fork) under uwsm, greetd + tuigreet, Quickshell shell from a separate repo (`~/projects/quickshell-dynamic-island`).
 - **Shell**: nushell with atuin, zoxide and carapace; sudo-rs instead of sudo.
 - **Live dotfiles**: `config/` and `bin/` are symlinked to the repo checkout, not the store, so edits apply without a rebuild.
@@ -37,7 +37,6 @@ The repo must live at `~/projects/nixfiles`: the link helpers and `programs.nh.f
 nh os switch                                  # rebuild and switch
 nh os build                                   # build only
 nix fmt                                       # alejandra
-nix build .#packages.aarch64-linux.installer  # on laptop: Asahi installer from the same pins (pc has no aarch64 builder)
 ```
 
 Run `git add` on a new file in `config/` or `bin/` before rebuilding: the flake sees only tracked files, and a missing link target fails evaluation.
@@ -53,7 +52,7 @@ find ~/.config ~/.local/bin ~/.claude -xtype l -lname '/home/m/projects/nixfiles
 Not created by the config:
 
 - btrfs labelled `nixos` with subvolumes `@root`, `@root-blank`, `@nix`, `@home`, `@persist`, `@nixos-state`.
-- `pc` only: the ESP labelled `BOOT` (`laptop` mounts the Asahi ESP by UUID)
+- `pc` only: the ESP labelled `BOOT`. `laptop` is installed next to Aurora by [hosts/laptop/install.sh](hosts/laptop/install.sh); the steps are in [INSTALL.md](hosts/laptop/INSTALL.md)
 - password hash for `m` in `/persist/secrets/m.passwd` (users are immutable, root is locked)
 - `~/projects/quickshell-dynamic-island`, `~/projects/claude-devflow` (CLAUDE.md, skills, agents and hooks of the Claude Code workflow) and `~/work/claude/knowledge-transfer` (synced by Mutagen or cloned by hand) before the first switch: hjem links them by absolute path and `hjem-activate@m` fails while they are missing
 - `laptop` only: `/persist/etc/machine-id` (`pc` derives it from the DMI UUID). Without it `rollback-root` skips the restore and the laptop gets a new machine-id on every boot. After the first boot:
