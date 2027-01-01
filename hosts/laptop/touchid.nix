@@ -10,5 +10,7 @@
     });
   '';
 
+  security.pam.services.polkit-1.rules.auth.fprintd.settings.timeout = 300;
+
   environment.systemPackages = [pkgs.aurora-touchid-rearm];
 }

@@ -30,12 +30,6 @@
     SPEECHD_CMD = "${pkgs.coreutils}/bin/false";
   };
 
-  security.soteria.enable = true;
-  systemd.user.services.polkit-soteria.serviceConfig.ExecStart = lib.mkForce (pkgs.writeShellScript "soteria-session" ''
-    export XDG_SESSION_ID=$(${pkgs.systemd}/bin/loginctl show-user "$USER" -p Display --value)
-    exec ${lib.getExe pkgs.soteria}
-  '');
-
   services.gnome.gcr-ssh-agent.enable = false;
   services.speechd.enable = false;
 
