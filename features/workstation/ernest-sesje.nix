@@ -3,7 +3,7 @@
   dotfiles,
   ...
 }: {
-  hjem.users.m = {
+  home = {
     files = dotfiles.bin ["ernest-sesje"];
 
     systemd.services.ernest-sesje = {

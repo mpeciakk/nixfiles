@@ -1,9 +1,9 @@
 {dotfiles, ...}: {
-  hjem.users.m.xdg.config.files.wireplumber.source = dotfiles.source "config/wireplumber";
-  hjem.users.m.xdg.config.files."dotfiles/wallpaper-dark.png".source = ./wallpaper-dark.png;
-  hjem.users.m.xdg.config.files."dotfiles/wallpaper-light.png".source = ./wallpaper-light.png;
+  home.xdg.config.files.wireplumber.source = dotfiles.source "config/wireplumber";
+  home.xdg.config.files."dotfiles/wallpaper-dark.png".source = ./wallpaper-dark.png;
+  home.xdg.config.files."dotfiles/wallpaper-light.png".source = ./wallpaper-light.png;
 
-  hjem.users.m.xdg.config.files."niri/output.kdl".text = ''
+  home.xdg.config.files."niri/output.kdl".text = ''
     output "GIGA-BYTE TECHNOLOGY CO., LTD. M27UP 0x01010101" {
         mode "3840x2160@143.851"
         scale 1.5

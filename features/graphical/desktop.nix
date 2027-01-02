@@ -13,7 +13,7 @@
     }
     // pkgs.lib.genAttrs (map (t: "image/${t}") ["png" "jpeg" "gif" "webp" "bmp" "avif" "tiff"]) (_: "imv.desktop");
 
-  hjem.users.m = {
+  home = {
     packages = with pkgs; [
       kitty
       quickshell

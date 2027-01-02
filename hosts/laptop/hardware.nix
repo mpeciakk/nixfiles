@@ -103,7 +103,7 @@
 
   hardware.sensor.iio.enable = false;
 
-  hjem.users.m.systemd.services.swayidle = {
+  home.systemd.services.swayidle = {
     description = "Power off the panel after idle";
     after = ["graphical-session.target"];
     partOf = ["graphical-session.target"];

@@ -8,7 +8,7 @@
     clobber = true;
   };
 in {
-  hjem.users.m = {
+  home = {
     packages = with pkgs; [
       atuin
       zoxide

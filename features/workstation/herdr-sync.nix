@@ -24,7 +24,7 @@
 in {
   systemd.user.tmpfiles.users.m.rules = ["d ${stateDir} 0700 - - -"];
 
-  hjem.users.m = {
+  home = {
     packages = [herdr];
     files = dotfiles.bin ["herdr-sync"];
 

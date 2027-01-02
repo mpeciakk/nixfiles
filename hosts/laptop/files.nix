@@ -1,8 +1,8 @@
 {
-  hjem.users.m.xdg.config.files."dotfiles/wallpaper-dark.png".source = ./wallpaper-dark.png;
-  hjem.users.m.xdg.config.files."dotfiles/wallpaper-light.png".source = ./wallpaper-light.png;
+  home.xdg.config.files."dotfiles/wallpaper-dark.png".source = ./wallpaper-dark.png;
+  home.xdg.config.files."dotfiles/wallpaper-light.png".source = ./wallpaper-light.png;
 
-  hjem.users.m.xdg.config.files."niri/output.kdl".text = ''
+  home.xdg.config.files."niri/output.kdl".text = ''
     output "DP-1" {
         mode "2560x1440@74.924"
         scale 1

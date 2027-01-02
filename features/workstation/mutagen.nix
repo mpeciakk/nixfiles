@@ -6,7 +6,7 @@
   environment.sessionVariables.MUTAGEN_DATA_DIRECTORY = "$HOME/.local/share/mutagen";
   users.users.m.linger = true;
 
-  hjem.users.m = {
+  home = {
     packages = [pkgs.mutagen];
 
     files = dotfiles.bin ["mutagen-check" "mutagen-sessions"];

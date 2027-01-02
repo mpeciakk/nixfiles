@@ -82,7 +82,7 @@
     wrapperArgs = ["--suffix" "PATH" ":" (lib.makeBinPath tools)];
   };
 in {
-  hjem.users.m = {
+  home = {
     packages = [neovim];
     xdg.config.files = dotfiles.linkDir "nvim";
   };

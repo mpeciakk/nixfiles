@@ -17,7 +17,7 @@
     '';
   };
 in {
-  hjem.users.m = {
+  home = {
     packages = [inputs.rusty-teams.packages.${pkgs.stdenv.hostPlatform.system}.default];
 
     xdg.data.files = builtins.listToAttrs [

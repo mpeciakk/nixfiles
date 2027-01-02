@@ -3,7 +3,7 @@
   dotfiles,
   ...
 }: {
-  hjem.users.m = {
+  home = {
     packages = with pkgs; [
       ripgrep
       bat

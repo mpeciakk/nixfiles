@@ -1,9 +1,13 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }: {
-  imports = [inputs.hjem.nixosModules.default];
+  imports = [
+    inputs.hjem.nixosModules.default
+    (lib.mkAliasOptionModule ["home"] ["hjem" "users" "m"])
+  ];
 
   users.mutableUsers = false;
 

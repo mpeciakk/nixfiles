@@ -21,7 +21,7 @@ in {
   environment.sessionVariables.DIRENV_CONFIG = "/etc/direnv";
   programs.nushell.enable = true;
 
-  hjem.users.m = {
+  home = {
     packages = with pkgs; [
       (
         if lib.versionOlder claude-code.version claudeManifest.version

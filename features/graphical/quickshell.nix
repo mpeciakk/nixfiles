@@ -1,5 +1,5 @@
 {
-  hjem.users.m.systemd.services.quickshell = {
+  home.systemd.services.quickshell = {
     description = "Quickshell";
     after = ["graphical-session.target"];
     partOf = ["graphical-session.target"];
