@@ -7,7 +7,7 @@ log=$(git rev-parse --git-path logs/HEAD)
 
 if [ -s "$log" ] && awk -v head="$head" '
   { split($0, a, "\t"); split(a[1], f, " ")
-    if (a[2] ~ /^reset: moving to /) stale = 0
+    if (a[2] ~ /^reset: moving to HEAD$/) stale = 0
     else if (NR > 1 && f[1] != prev && f[1] !~ /^0+$/) stale = 1
     prev = f[2] }
   END { exit !(prev == head && !stale) }' "$log"; then

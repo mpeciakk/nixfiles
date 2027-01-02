@@ -1,21 +1,5 @@
-export QT_QPA_PLATFORM=wayland
-export SDL_VIDEODRIVER=wayland
+export QT_QPA_PLATFORM="wayland;xcb"
+export SDL_VIDEODRIVER=wayland,x11
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-export GRADLE_USER_HOME="$XDG_DATA_HOME"/toolchains/gradle
-export ANSIBLE_HOME="$XDG_DATA_HOME"/toolchains/ansible
-export WINEPREFIX="$XDG_DATA_HOME"/wine
-export CUDA_CACHE_PATH="$XDG_CACHE_HOME"/nv
-export MUTAGEN_DATA_DIRECTORY="$XDG_DATA_HOME"/mutagen
-export CODEX_HOME="$XDG_DATA_HOME"/codex
-export HISTFILE="$XDG_STATE_HOME"/bash_history
-export PYTHON_HISTORY="$XDG_STATE_HOME"/python_history
-export NPM_CONFIG_PREFIX="$XDG_DATA_HOME"/toolchains/npm
-export NPM_CONFIG_CACHE="$XDG_CACHE_HOME"/npm
-export NPM_CONFIG_INIT_MODULE="$XDG_CONFIG_HOME"/npm/npm-init.js
 export SSH_AUTH_SOCK="$HOME"/.1password/agent.sock
-export GNUPGHOME="$XDG_DATA_HOME"/gnupg
-export EDITOR=nvim
-export VISUAL=nvim
-
-export HERDR_LAZY_LIST="$HOME/projects/nixfiles/config/herdr/plugins.list"

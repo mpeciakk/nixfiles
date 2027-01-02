@@ -16,7 +16,7 @@ in {
     ];
 
     xdg.config.files =
-      dotfiles.link "nushell" ["config.nu" "env.nu" "init.nu" "completions.nu" "aliases.nu"]
+      dotfiles.link "nushell" ["config.nu" "env.nu" "init.nu" "autoload/completions.nu" "aliases.nu"]
       // dotfiles.link "atuin" ["config.toml"]
       // {
         "user-dirs.dirs".text = ''

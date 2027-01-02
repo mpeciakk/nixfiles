@@ -15,3 +15,9 @@
 	command = ~/projects/nixfiles/bin/git-stale-index
 [gc]
 	pruneExpire = never
+[credential "https://github.com"]
+	helper = 
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !gh auth git-credential
