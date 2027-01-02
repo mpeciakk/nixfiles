@@ -30,63 +30,12 @@ def docker-tunnel [host: string, body: closure] {
     rm -f $sock
 }
 
-def stash-sudo-password [host: string, pw: string] {
-    let script = [
-        'umask 077'
-        'sftp='
-        r#'for p in "$(awk '$1 == "Subsystem" && $2 == "sftp" {print $3; exit}' /etc/ssh/sshd_config 2>/dev/null)" /usr/lib/openssh/sftp-server /usr/libexec/openssh/sftp-server /usr/lib/ssh/sftp-server; do'#
-        '  [ -x "$p" ] && sftp=$p && break'
-        'done'
-        'sudo=$(command -v sudo)'
-        'echo "sftp=$sftp"'
-        'echo "sudo=$sudo"'
-        '[ -n "$sftp" ] && [ -n "$sudo" ] || exit 1'
-        'd='
-        'for base in /dev/shm "${XDG_RUNTIME_DIR:-}" /tmp "$HOME"; do'
-        '  [ -n "$base" ] && [ -d "$base" ] && [ -w "$base" ] || continue'
-        '  d=$(mktemp -d "$base/herdr.XXXXXX") || { d=; continue; }'
-        r##'  printf '#!/bin/sh\necho ok\n' > "$d/ask"; chmod 700 "$d/ask"'##
-        '  [ "$("$d/ask" 2>/dev/null)" = ok ] && break'
-        '  rm -rf "$d"; d='
-        'done'
-        '[ -n "$d" ] || exit 1'
-        r#'nohup sh -c 'sleep 120; rm -rf "$1"' herdr-expire "$d" </dev/null >/dev/null 2>&1 &'#
-        `cat > "$d/pw" <<'HERDR_PW_EOF'`
-        $pw
-        'HERDR_PW_EOF'
-        r##'printf '#!/bin/sh\ncat "%s/pw"\n' "$d" > "$d/ask"'##
-        'chmod 700 "$d/ask"'
-        'echo "dir=$d"'
-    ] | str join "\n"
-    let r = $script | ssh $host sh | complete
-    let out = $r.stdout | lines | parse '{key}={value}'
-        | reduce -f {} {|it, acc| $acc | upsert $it.key $it.value }
-    if ($out.sftp? == null) { fail $"ssh ($host): ($r.stderr | str trim)" }
-    if ($out.sftp | is-empty) { fail $"($host): nie znalazłem sftp-server" }
-    if ($out.sudo | is-empty) { fail $"($host): nie znalazłem sudo" }
-    if ($out.dir? | is-empty) { fail $"($host): brak katalogu, w którym da się uruchomić askpass" }
-    $out
-}
-
-def browse [host: string, --root] {
-    let mnt = $"($env.HOME)/mnt/($host)(if $root { '-root' } else { '' })"
+def browse [host: string] {
+    let mnt = $"($env.HOME)/mnt/($host)"
     do { fusermount3 -uzq $mnt } | complete | ignore
     mkdir $mnt
 
-    let base = "reconnect,ServerAliveInterval=15,ServerAliveCountMax=3"
-    let src = if $root { $"($host):/" } else { $"($host):" }
-    let stash = if $root {
-        let pw = input -s $"hasło sudo na ($host): "
-        print ''
-        if ($pw | is-empty) { exit 0 }
-        stash-sudo-password $host $pw
-    } else { null }
-    let opts = if $root {
-        $"($base),sftp_server=SUDO_ASKPASS=($stash.dir)/ask ($stash.sudo) -A ($stash.sftp)"
-    } else { $base }
-
-    let r = do { sshfs $src $mnt -o $opts } | complete
-    if $root { $"rm -rf '($stash.dir)'" | ssh $host sh }
+    let r = do { sshfs $"($host):" $mnt -o "reconnect,ServerAliveInterval=15,ServerAliveCountMax=3" } | complete
     if $r.exit_code != 0 { fail $"sshfs ($host): ($r.stderr | str trim)" }
     try { yazi $mnt }
     fusermount3 -u $mnt
@@ -95,12 +44,11 @@ def browse [host: string, --root] {
 def main [] {
     let host = hosts | input list --fuzzy 'host'
     if ($host | is-empty) { return }
-    let action = [shell docker files 'files (root)'] | input list 'akcja'
+    let action = [shell docker files] | input list 'akcja'
     match $action {
         'shell' => { open-shell $host }
         'docker' => { docker-tunnel $host { lazydocker } }
         'files' => { browse $host }
-        'files (root)' => { browse $host --root }
         _ => {}
     }
 }

@@ -19,7 +19,6 @@
   ];
 
   nixpkgs.overlays = [
-    inputs.aurora.inputs.apple-silicon.overlays.default
     inputs.aurora.overlays.default
     (_: prev: {
       aurora-apfs-engine = assert lib.assertMsg (prev.aurora-apfs-engine.version == "0.1.0-ceffd9e0f3ac")
@@ -39,14 +38,11 @@
 
   aurora.desktop = "minimal";
   aurora.kbdLight.enable = false;
+  aurora.flatpak.enable = false;
+  aurora.fexMesa.enable = false;
 
   boot.loader.systemd-boot.configurationLimit = lib.mkForce 2;
   boot.loader.systemd-boot.editor = false;
-
-  boot.kernelParams = [
-    "sysctl.vm.mem_profiling=never"
-    "kfence.deferrable=1"
-  ];
 
   boot.kernelPackages = lib.mkForce (pkgs.linux-asahi.override {
     _kernelPatches = [
@@ -78,9 +74,7 @@
   boot.bcache.enable = false;
 
   networking.networkmanager = {
-    enable = true;
     wifi.backend = "iwd";
-    dns = "systemd-resolved";
   };
   networking.modemmanager.enable = false;
   users.users.m.extraGroups = ["networkmanager"];
@@ -119,7 +113,6 @@
     in "${pkgs.swayidle}/bin/swayidle -w timeout 360 '${niri} msg action power-off-monitors' resume '${niri} msg action power-on-monitors'";
   };
 
-  services.upower.enable = true;
   services.upower.criticalPowerAction = "PowerOff";
 
   persist.directories."/etc/NetworkManager/system-connections" = "0700";

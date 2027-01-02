@@ -4,6 +4,8 @@
     allowDiscards = true;
   };
 
+  boot.initrd.systemd.emergencyAccess = true;
+
   boot.initrd.systemd.services.aurora-vendor-firmware = {
     unitConfig.DefaultDependencies = false;
     wants = ["cryptsetup-pre.target"];

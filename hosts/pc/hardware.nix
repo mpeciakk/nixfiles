@@ -20,7 +20,6 @@
     extra-trusted-public-keys = ["lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="];
   };
 
-  boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "sd_mod"];
   boot.kernelModules = {
     "kvm-intel" = true;
     atkbd = lib.mkForce false;
@@ -49,7 +48,6 @@
   '';
 
   services.xserver.videoDrivers = ["nvidia"];
-  hardware.graphics.enable32Bit = true;
   hardware.nvidia = {
     open = true;
     package = config.boot.kernelPackages.nvidiaPackages.latest;
@@ -97,6 +95,7 @@
   ];
 
   networking.dhcpcd.wait = "background";
+  networking.firewall.interfaces.enp4s0.allowedTCPPorts = [22];
 
   hardware.bluetooth.enable = true;
 

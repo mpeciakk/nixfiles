@@ -36,7 +36,7 @@ The repo must live at `~/projects/nixfiles`: the link helpers and `programs.nh.f
 ```sh
 nh os switch                                  # rebuild and switch
 nh os build                                   # build only
-nix fmt                                       # alejandra
+nix fmt .                                     # alejandra
 ```
 
 Update `nixpkgs` and `aurora` in one go (`nix flake update`): `laptop` runs on Aurora's nixpkgs, but its niri is built from ours and loads Aurora's Mesa, so our nixpkgs must not be older than Aurora's. The `laptop` build fails when it is.
@@ -46,17 +46,28 @@ Run `git add` on a new file in `config/` or `bin/` before rebuilding: the flake 
 After deleting a linked file (here or on the other host), remove its dangling link before switching, or hjem activation fails:
 
 ```sh
-find ~/.config ~/.local/bin ~/.claude -xtype l -lname '/home/m/projects/nixfiles/*' -delete
+find ~/.config ~/.local/bin ~/.claude -xtype l -lname '/home/m/*' -delete
 ```
 
 ## Fresh install
 
+`nixos-install` on `pc` needs the kernel's cache, otherwise it compiles the kernel:
+
+```sh
+nixos-install --flake .#pc \
+  --option extra-substituters https://cache.lantian.pub/lantian \
+  --option extra-trusted-public-keys 'lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ='
+```
+
 Not created by the config:
 
 - btrfs labelled `nixos` with subvolumes `@root`, `@root-blank`, `@nix`, `@home`, `@persist`, `@nixos-state`.
-- `pc` only: the ESP labelled `BOOT`. `laptop` is installed next to Aurora by [hosts/laptop/install.sh](hosts/laptop/install.sh); the steps are in [INSTALL.md](hosts/laptop/INSTALL.md)
+- the directory `/persist/var/lib`: it is mounted in the initrd, before anything could create it
+- `pc` only: the ESP labelled `BOOT`. `laptop` shares its encrypted partition with a small Aurora system, kept as a way back: [AURORA.md](hosts/laptop/AURORA.md)
 - password hash for `m` in `/persist/secrets/m.passwd` (users are immutable, root is locked)
 - `~/projects/quickshell-dynamic-island`, `~/projects/claude-devflow` (CLAUDE.md, skills, agents and hooks of the Claude Code workflow) and `~/work/claude/knowledge-transfer` (synced by Mutagen or cloned by hand) before the first switch: hjem links them by absolute path and `hjem-activate@m` fails while they are missing
+- key `~/.ssh/siriussync_ed25519` and a `Host siriussync` entry in `~/.ssh/config`: `mutagen-sessions` connects to the sync hub by that name
+- herdr plugins, which live outside the repo: `herdr plugin install <owner>/<repo>` for each line of `config/herdr/plugins.list` (`herdr-navigator` builds with `cargo`), then `herdr plugin link ~/projects/nixfiles/config/herdr/plugins/vault-inbox`
 - `laptop` only: `/persist/etc/machine-id` (`pc` derives it from the DMI UUID). Without it `rollback-root` skips the restore and the laptop gets a new machine-id on every boot. After the first boot:
 
   ```sh

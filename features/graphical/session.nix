@@ -38,7 +38,6 @@
   systemd.services."user@".serviceConfig.LogLevelMax = "info";
 
   xdg.portal = {
-    enable = true;
     extraPortals = [pkgs.xdg-desktop-portal-gnome pkgs.xdg-desktop-portal-termfilechooser];
     config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "termfilechooser";
   };
@@ -72,6 +71,5 @@
     sansSerif = ["Noto Sans"];
     serif = ["Noto Serif"];
     monospace = ["JetBrainsMono Nerd Font"];
-    emoji = ["Noto Color Emoji"];
   };
 }

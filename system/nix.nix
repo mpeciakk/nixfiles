@@ -1,6 +1,11 @@
-{config, ...}: {
+{
+  config,
+  inputs,
+  ...
+}: {
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = "26.11";
+  system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
 
   nix = {
     channel.enable = false;
