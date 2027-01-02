@@ -38,6 +38,11 @@
       })
       config.persist.directories;
 
+    services.btrfs.autoScrub = {
+      enable = true;
+      fileSystems = ["/nix"];
+    };
+
     system.activationScripts.persist-dirs.text = lib.concatStrings (lib.mapAttrsToList (dir: mode: ''
         mkdir -p -m ${mode} /persist${dir}
       '')

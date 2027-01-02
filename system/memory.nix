@@ -15,9 +15,4 @@
 
   systemd.oomd.enable = false;
   services.earlyoom.enable = true;
-
-  services.btrfs.autoScrub = {
-    enable = true;
-    fileSystems = ["/nix"];
-  };
 }
