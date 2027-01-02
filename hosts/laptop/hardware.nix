@@ -14,7 +14,7 @@
   assertions = [
     {
       assertion = inputs.nixpkgs.lastModified >= inputs.aurora.inputs.nixpkgs.lastModified;
-      message = "nixpkgs jest starsze niż nixpkgs Aurory, więc niri może nie wczytać jej Mesy; uruchom nix flake update nixpkgs";
+      message = "nixpkgs is older than Aurora's nixpkgs, so niri may fail to load Aurora's Mesa; run nix flake update nixpkgs";
     }
   ];
 
@@ -22,7 +22,7 @@
     inputs.aurora.overlays.default
     (_: prev: {
       aurora-apfs-engine = assert lib.assertMsg (prev.aurora-apfs-engine.version == "0.1.0-ceffd9e0f3ac")
-      "Aurora zmieniła wersję APFS na ${prev.aurora-apfs-engine.version}; sprawdź, czy przypięta w hosts/laptop/hardware.nix jest jeszcze potrzebna";
+      "Aurora moved APFS to ${prev.aurora-apfs-engine.version}; check whether the version pinned in hosts/laptop/hardware.nix is still needed";
         prev.aurora-apfs-engine.override rec {
           pin = {
             version = "0.1.0";
@@ -65,10 +65,10 @@
   powerManagement.cpuFreqGovernor = null;
 
   powerManagement.powerDownCommands = ''
-    echo "s2idle-log przed snem: $(cat /sys/class/power_supply/macsmc-battery/capacity)% $(cat /sys/class/power_supply/macsmc-battery/energy_now)uWh"
+    echo "s2idle-log before sleep: $(cat /sys/class/power_supply/macsmc-battery/capacity)% $(cat /sys/class/power_supply/macsmc-battery/energy_now)uWh"
   '';
   powerManagement.resumeCommands = ''
-    echo "s2idle-log po wybudzeniu: $(cat /sys/class/power_supply/macsmc-battery/capacity)% $(cat /sys/class/power_supply/macsmc-battery/energy_now)uWh"
+    echo "s2idle-log after wake-up: $(cat /sys/class/power_supply/macsmc-battery/capacity)% $(cat /sys/class/power_supply/macsmc-battery/energy_now)uWh"
   '';
 
   boot.bcache.enable = false;

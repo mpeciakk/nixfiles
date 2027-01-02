@@ -42,7 +42,7 @@ export_state() {
 import_from() {
   local who=$1 backup f
   if [ ! -f "$SYNC/$who/session.json" ]; then
-    echo "herdr-sync: $who nie ma wyeksportowanej sesji, zostaje lokalna" >&2
+    echo "herdr-sync: $who has no exported session, keeping the local one" >&2
     return
   fi
   stop_server || true
@@ -51,12 +51,12 @@ import_from() {
   for f in "${FILES[@]}"; do [ ! -f "$STATE/$f" ] || cp "$STATE/$f" "$backup/"; done
   ls -1d "$STATE"/takeover-backups/*/ | head -n -"$KEEP_BACKUPS" | xargs -r rm -rf
   for f in "${FILES[@]}"; do place "$SYNC/$who/$f" "$STATE/$f"; done
-  echo "herdr-sync: sesja z $who wczytana, poprzednia lokalna w $backup" >&2
+  echo "herdr-sync: loaded the session from $who, previous local one in $backup" >&2
 }
 
 takeover() {
   timeout "$FLUSH_TIMEOUT_S" mutagen sync flush herdr-state cc-projects >/dev/null 2>&1 ||
-    echo "herdr-sync: brak synchronizacji z hubem, decyduję na stanie lokalnym" >&2
+    echo "herdr-sync: no sync with the hub, deciding on local state" >&2
   local other who
   read -r other who < <(newest_other)
   if (( other > $(marker "$HOST") )); then import_from "$who"; fi
@@ -70,12 +70,12 @@ guard() {
   read -r other who < <(newest_other)
   (( other > $(marker "$HOST") )) || return 0
   stop_server || return 0
-  notify-send herdr "$who przejął sesję herdra"
+  notify-send herdr "$who took over the herdr session"
 }
 
 case "${1:-}" in
   takeover) takeover ;;
   export) export_state ;;
   guard) guard ;;
-  *) echo "użycie: herdr-sync takeover|export|guard" >&2; exit 2 ;;
+  *) echo "usage: herdr-sync takeover|export|guard" >&2; exit 2 ;;
 esac

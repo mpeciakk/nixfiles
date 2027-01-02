@@ -4,7 +4,7 @@
   importDir = dir:
     if builtins.pathExists dir
     then lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive dir)
-    else throw "nixfiles: brak katalogu ${toString dir}";
+    else throw "nixfiles: no directory ${toString dir}";
 in {
   mkHost = name: {
     system,

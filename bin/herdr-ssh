@@ -8,7 +8,7 @@ def hosts [] {
 
 def fail [msg: string] {
     print $"(ansi red)($msg)(ansi reset)"
-    input "Enter zamyka popup "
+    input "Press Enter to close the popup "
     exit 1
 }
 
@@ -44,7 +44,7 @@ def browse [host: string] {
 def main [] {
     let host = hosts | input list --fuzzy 'host'
     if ($host | is-empty) { return }
-    let action = [shell docker files] | input list 'akcja'
+    let action = [shell docker files] | input list 'action'
     match $action {
         'shell' => { open-shell $host }
         'docker' => { docker-tunnel $host { lazydocker } }

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[ "${1:-}" != -f ] || timeout "${2:-180}" mutagen sync flush --all >/dev/null || { echo "✗ flush nie doszedł do końca"; exit 1; }
+[ "${1:-}" != -f ] || timeout "${2:-180}" mutagen sync flush --all >/dev/null || { echo "✗ flush did not finish"; exit 1; }
 
 sessions=$(mutagen sync list --template '{{json .}}')
-[ "$sessions" != "[]" ] || { echo "✗ brak sesji synchronizacji"; exit 1; }
+[ "$sessions" != "[]" ] || { echo "✗ no sync sessions"; exit 1; }
 
 problems=$(jq -r '.[]
-  | [ (if .paused then "wstrzymana" else empty end),
-      (if .alpha.connected and .beta.connected then empty else "rozłączona" end),
+  | [ (if .paused then "paused" else empty end),
+      (if .alpha.connected and .beta.connected then empty else "disconnected" end),
       (if .status == "watching" then empty else .status end),
-      (if .conflicts then "konflikt" else empty end),
-      (if .alpha.scanProblems or .beta.scanProblems or .alpha.transitionProblems or .beta.transitionProblems then "problemy" else empty end)
-    ] as $reasons | select($reasons != []) | "✗ \(.name) — \($reasons | join(", "))"' <<<"$sessions")
+      (if .conflicts then "conflicts" else empty end),
+      (if .alpha.scanProblems or .beta.scanProblems or .alpha.transitionProblems or .beta.transitionProblems then "problems" else empty end)
+    ] as $reasons | select($reasons != []) | "✗ \(.name): \($reasons | join(", "))"' <<<"$sessions")
 [ -z "$problems" ] || { echo "$problems"; exit 1; }
-echo "Wszystko zsynchronizowane."
+echo "Everything is in sync."

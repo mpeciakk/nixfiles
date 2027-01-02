@@ -7,7 +7,7 @@
     files = dotfiles.bin ["ernest-sesje"];
 
     systemd.services.ernest-sesje = {
-      description = "Stan sesji Claude Code dla Ernesta";
+      description = "Claude Code session status for Ernest";
       wantedBy = ["default.target"];
       restartTriggers = [../../bin/ernest-sesje];
       path = [pkgs.bash pkgs.curl pkgs.jq "/etc/profiles/per-user/m"];

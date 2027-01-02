@@ -1,5 +1,5 @@
 {
-  description = "NixOS: pc i laptop";
+  description = "NixOS for pc and laptop";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

@@ -15,8 +15,8 @@ if [ -s "$log" ] && awk -v head="$head" '
 fi
 
 cat >&2 <<EOF
-git-stale-index: HEAD ($(git rev-parse --short HEAD)) zmienił się poza tą maszyną (zwykle commit na drugiej) albo reflog HEAD jest pusty.
-Index może być sprzed tej zmiany, a commit z niego by ją cofnął.
-Odbuduj index (pliki zostają): git reset -q, potem znów git add i commit.
+git-stale-index: HEAD ($(git rev-parse --short HEAD)) moved outside this machine (usually a commit on the other one), or the HEAD reflog is empty.
+The index may predate that move, and a commit from it would undo it.
+Rebuild the index (your files stay): git reset -q, then git add and commit again.
 EOF
 exit 1

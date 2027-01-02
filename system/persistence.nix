@@ -51,7 +51,7 @@
     services.logrotate.enable = false;
 
     boot.initrd.systemd.services.rollback-root = {
-      description = "Rollback btrfs @root do @root-blank";
+      description = "Roll back btrfs @root to @root-blank";
       wantedBy = ["initrd.target"];
       requires = ["dev-disk-by\\x2dlabel-nixos.device"];
       after = ["dev-disk-by\\x2dlabel-nixos.device"];

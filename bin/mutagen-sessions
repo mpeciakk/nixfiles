@@ -6,7 +6,7 @@ DRY=""
 case "${1:-}" in
   -n) DRY=1 ;;
   '') ;;
-  *) echo "użycie: mutagen-sessions [-n]" >&2; exit 2 ;;
+  *) echo "usage: mutagen-sessions [-n]" >&2; exit 2 ;;
 esac
 
 IGNORES=(
@@ -38,19 +38,19 @@ ensure() {
   local name=$1 local_path=$2 remote=$3
   shift 3
   if mutagen sync list "$name" >/dev/null 2>&1; then
-    echo "=  $name — już istnieje, nie ruszam"
+    echo "=  $name: already exists, left alone"
     return
   fi
   if [ ! -d "$local_path" ]; then
-    echo "!  $name — pominięte, brak $local_path"
+    echo "!  $name: skipped, no $local_path"
     return
   fi
   if [ -n "$DRY" ]; then
-    echo "+  $name — utworzyłbym: $local_path -> $HUB/$remote $*"
+    echo "+  $name: would create $local_path -> $HUB/$remote $*"
     return
   fi
   mutagen sync create --name="$name" "$@" "$local_path" "$HUB/$remote"
-  echo "+  $name — utworzone"
+  echo "+  $name: created"
 }
 
 ensure proj-projects "$HOME/projects"         proj/projects "${ign_args[@]}" "${git_ign_args[@]}"

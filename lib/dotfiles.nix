@@ -4,7 +4,7 @@ let
   source = rel:
     if builtins.pathExists (../. + "/${rel}")
     then "${root}/${rel}"
-    else throw "nixfiles: brak pliku ${rel}";
+    else throw "nixfiles: no file ${rel}";
 
   configEntry = rel: {
     name = rel;

@@ -1,30 +1,26 @@
-# Aurora obok `laptop`
+# Aurora next to `laptop`
 
-Na tej samej zaszyfrowanej partycji stoi mały system Aurory, zostawiony jako droga powrotna. Skrypt i instrukcja przenosin z 1 stycznia 2027 są w historii: `git show 59432e5:hosts/laptop/install.sh` i `git show 59432e5:hosts/laptop/INSTALL.md`.
+The encrypted partition also holds a small Aurora system, kept as a way back. The script and instructions of the move from 1 January 2027 are in the history: `git show 59432e5:hosts/laptop/install.sh` and `git show 59432e5:hosts/laptop/INSTALL.md` (in Polish).
 
-## Powrót do Aurory
+## Going back to Aurora
 
-- Z menu: przy starcie przytrzymaj spację i wybierz `Aurora`.
-- Z macOS, gdy menu nie działa: zamontuj partycję `EFI - AUROR` i skopiuj `EFI/aurora-grub/grub.efi` na `EFI/BOOT/BOOTAA64.EFI`.
+- From the menu: hold the space bar at boot and pick `Aurora`.
+- From macOS, when the menu does not work: mount the `EFI - AUROR` partition and copy `EFI/aurora-grub/grub.efi` over `EFI/BOOT/BOOTAA64.EFI`.
 
   ```sh
-  diskutil list                                  # znajdź EFI - AUROR
+  diskutil list                                  # find EFI - AUROR
   sudo diskutil mount /dev/diskXsY
   cd "/Volumes/EFI - AUROR" && cp EFI/aurora-grub/grub.efi EFI/BOOT/BOOTAA64.EFI
   ```
 
-  Nasz system wraca po skopiowaniu `EFI/systemd/systemd-bootaa64.efi` na `EFI/BOOT/BOOTAA64.EFI`.
+  To return to NixOS, copy `EFI/systemd/systemd-bootaa64.efi` over `EFI/BOOT/BOOTAA64.EFI`.
 
-Powrót jest pewny do pierwszej aktualizacji wejścia `aurora` w `flake.lock`: nowszy program rozruchowy może nie pasować do starego kernela w Aurorze.
+The way back is certain only until the first update of the `aurora` input in `flake.lock`: a newer bootloader may not match Aurora's old kernel.
 
-## Program rozruchowy
+## Bootloader
 
-`nh os switch` może zapisać nowy program rozruchowy Aurory na próbę. Przy następnym starcie wpisz hasło do dysku od razu, bo próba jest cofana, jeśli system nie wstanie w 12 minut.
+`nh os switch` may install a new Aurora bootloader on trial. At the next boot, type the disk password right away: the trial is reverted if the system is not up within 12 minutes.
 
 ## Touch ID
 
-Odciski dodawaj (`fprintd-enroll`) tylko w naszym systemie, nie w Aurorze. Jeśli dodawanie się nie udaje, `sudo aurora-xart reset-touchid` czyści stan czujnika. W Aurorze Touch ID jest wyłączony (`/etc/modprobe.d/sep-moved-to-nixfiles.conf`), żeby nie ruszyła ze starym stanem Secure Enclave.
-
-## Usunięcie Aurory
-
-W jej `/home/m/aurora-install` leżą kopie backupu i domknięcia, razem z hashem hasła i kluczem WireGuarda. Gdy droga powrotna nie jest już potrzebna, skasuj jej subvolumy `root` i `home`.
+Enroll fingerprints (`fprintd-enroll`) only in NixOS, not in Aurora. If enrolling fails, `sudo aurora-xart reset-touchid` clears the sensor state. Touch ID is disabled in Aurora (`/etc/modprobe.d/sep-moved-to-nixfiles.conf`) so that it does not start with an old Secure Enclave state.
