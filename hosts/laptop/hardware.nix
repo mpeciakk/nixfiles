@@ -30,11 +30,6 @@
   boot.loader.systemd-boot.configurationLimit = lib.mkForce 2;
   boot.loader.systemd-boot.editor = false;
 
-  system.activationScripts.firmware-fallback.text = ''
-    mkdir -p /lib
-    ln -sfn /run/current-system/firmware /lib/firmware
-  '';
-
   powerManagement.cpuFreqGovernor = null;
 
   powerManagement.powerDownCommands = ''
