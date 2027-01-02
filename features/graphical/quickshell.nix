@@ -1,4 +1,6 @@
 {
+  systemd.tmpfiles.rules = ["f /run/faillock/m 0600 m root -"];
+
   home.systemd.services.quickshell = {
     description = "Quickshell";
     after = ["graphical-session.target"];

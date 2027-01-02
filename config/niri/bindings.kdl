@@ -7,7 +7,7 @@ binds {
 
     Mod+Space repeat=false { spawn "qs" "ipc" "call" "island" "toggle" "launcher"; }
     Mod+Shift+V repeat=false { spawn "qs" "ipc" "call" "island" "launcherMenu" "clipboard"; }
-    Mod+L repeat=false { spawn "qs" "ipc" "call" "island" "lock"; }
+    Mod+L allow-when-locked=true repeat=false { spawn "qs" "ipc" "call" "island" "lock"; }
 
     Mod+O repeat=false { toggle-overview; }
 
