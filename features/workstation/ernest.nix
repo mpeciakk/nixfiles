@@ -1,18 +1,16 @@
-{
-  pkgs,
-  dotfiles,
-  ...
-}: {
+{pkgs, ...}: {
   home = {
-    files = dotfiles.bin ["ernest-sesje"];
+    files.".claude/skills/ernest" = {
+      source = "/home/m/projects/ernest/skills/ernest";
+      clobber = true;
+    };
 
     systemd.services.ernest-sesje = {
       description = "Claude Code session status for Ernest";
       wantedBy = ["default.target"];
-      restartTriggers = [../../bin/ernest-sesje];
       path = [pkgs.bash pkgs.curl pkgs.jq "/etc/profiles/per-user/m"];
       serviceConfig = {
-        ExecStart = "%h/.local/bin/ernest-sesje";
+        ExecStart = "%h/projects/ernest/scripts/ernest-sesje";
         Restart = "on-failure";
         RestartPreventExitStatus = 78;
       };

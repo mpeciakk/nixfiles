@@ -81,11 +81,8 @@ in {
       // link own [
         "settings.json"
         "rules/personal.md"
-        "agents/kt-cold-reader.md"
         "hooks/prompt-context"
         "hooks/herdr-agent-state.sh"
-        "skills/ernest"
-      ]
-      // {".claude/skills/knowledge-transfer".source = "/home/m/work/claude/knowledge-transfer";};
+      ];
   };
 }
