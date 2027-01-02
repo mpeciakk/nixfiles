@@ -8,9 +8,8 @@
   },
   "attribution": {
     "commit": "",
-    "pr": "AI-assisted, made with and supervised by a human"
+    "pr": ""
   },
-  "autoMemoryEnabled": false,
   "permissions": {
     "allow": [
       "Bash(~/.claude/hooks/flow-state:*)",
@@ -178,6 +177,11 @@
             "type": "command",
             "command": "bash '/home/m/.claude/hooks/herdr-agent-state.sh' session",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "for p in $(pgrep -f app-server-broker.mjs); do [ -d \"$(readlink /proc/$p/cwd)\" ] || kill $p; done",
+            "timeout": 5
           }
         ]
       }
@@ -215,24 +219,16 @@
     "pyright-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "session-report@claude-plugins-official": true,
-    "cloudflare@cloudflare": false,
     "codex@openai-codex": true,
     "antialgorithm@antialgorithm": true,
     "frontend-design@anthropic-plugin-directory": true,
-    "mobile-app-design-ios@anthropic-plugin-directory": true,
-    "liquid-glass@anthropic-plugin-directory": true
+    "hyperframes@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "context7-marketplace": {
       "source": {
         "source": "github",
         "repo": "upstash/context7"
-      }
-    },
-    "cloudflare": {
-      "source": {
-        "source": "github",
-        "repo": "cloudflare/skills"
       }
     },
     "openai-codex": {
@@ -248,7 +244,6 @@
       }
     }
   },
-  "feedbackDrafts": "off",
   "modelSettings": {
     "claude-sonnet-5-5": {
       "effortLevel": "high",
@@ -291,10 +286,9 @@
       "autoCompactWindow": "auto"
     }
   },
-  "autoCompactWindow": 500000,
   "promptSuggestionEnabled": false,
   "tui": "fullscreen",
-  "skipDangerousModePermissionPrompt": true,
+  "autoMemoryEnabled": false,
   "theme": "dark",
   "switchModelsOnFlag": false,
   "crossSessionInbound": "accept",
@@ -304,5 +298,6 @@
       "$defaults",
       "Replying via SendMessage to another Claude Code session running locally on this machine is sanctioned when that session asked for the reply: these are Maciej's own coordinated sessions, no external recipients"
     ]
-  }
+  },
+  "skipWorkflowUsageWarning": true
 }

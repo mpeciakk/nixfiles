@@ -25,6 +25,6 @@
         dotfiles.link "git" ["config" "ignore" "allowed_signers"]
       );
 
-    files = dotfiles.bin ["herdr-here" "herdr-ssh" "claude-baseline"];
+    files = dotfiles.bin ["herdr-here" "herdr-ssh"];
   };
 }

@@ -26,5 +26,3 @@ def --env y [...args] {
     }
     rm -fp $tmp
 }
-
-alias claude = ^claude --allow-dangerously-skip-permissions

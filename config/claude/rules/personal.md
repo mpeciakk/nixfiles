@@ -1,4 +1,4 @@
-# Machines: `pc` (desktop), `laptop` (MacBook Air M2, Asahi)
+# Machines: `pc` (desktop), `laptop` (MacBook Air M2, Aurora)
 
 - Only a turn's `[CTX] <host>` line names the machine, not the prompt or
   paths. No `[CTX]` → the turn belongs to no host.
@@ -10,6 +10,10 @@
   `.git/logs/{HEAD,refs/heads,refs/remotes}`, a linked worktree's index and
   logs. Phantom `MM` after the other machine
   committed or switched branch: `git diff HEAD --stat` empty → `git reset`.
+- Also not synced: `out/`, `dist/`, `build/`, `target/`, `coverage/`, `*.log`,
+  `*.tmp`, `node_modules/`, `.venv/` and `.git/MERGE_*`. A result the other
+  machine needs goes elsewhere; finish a merge on the machine that started it,
+  or its commit loses the second parent.
 - Never run git in the same repo on both machines at once.
 - A machine-dependent fact (spec, note, commit, report) names `pc` or
   `laptop`, never "this machine".

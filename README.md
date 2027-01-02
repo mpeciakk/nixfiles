@@ -22,7 +22,7 @@ NixOS flake and dotfiles for two machines. `$HOME` is managed by [hjem](https://
 hosts/<host>/        hardware, disks, per-host files (niri outputs, wallpapers)
 system/              base for every host: Nix, boot, users, shell, persistence
 features/<trait>/    modules enabled by the host's traits
-config/              app configs linked into ~/.config (config/claude: settings.json, rules, personal agents and hooks -> ~/.claude)
+config/              app configs linked into ~/.config (config/claude: settings.json, rules, personal agents, hooks and skills -> ~/.claude)
 bin/                 scripts; those listed in dotfiles.bin go to ~/.local/bin
 lib/                 mkHost and the dotfiles link helpers
 ```
