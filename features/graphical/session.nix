@@ -38,7 +38,7 @@
   systemd.services."user@".serviceConfig.LogLevelMax = "info";
 
   xdg.portal = {
-    extraPortals = [pkgs.xdg-desktop-portal-gnome pkgs.xdg-desktop-portal-termfilechooser];
+    extraPortals = [pkgs.xdg-desktop-portal-termfilechooser];
     config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "termfilechooser";
   };
 

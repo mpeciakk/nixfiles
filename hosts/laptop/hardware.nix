@@ -99,8 +99,6 @@
     ];
   };
 
-  hardware.bluetooth.enable = true;
-
   hardware.sensor.iio.enable = false;
 
   home.systemd.services.swayidle = {

@@ -97,7 +97,5 @@
   networking.dhcpcd.wait = "background";
   networking.firewall.interfaces.enp4s0.allowedTCPPorts = [22];
 
-  hardware.bluetooth.enable = true;
-
   networking.dhcpcd.denyInterfaces = ["veth*" "docker*" "br-*"];
 }
