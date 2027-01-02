@@ -9,7 +9,7 @@ NixOS flake and dotfiles for two machines. `$HOME` is managed by [hjem](https://
 
 ## Highlights
 
-- **Ephemeral root**: an initrd service resets btrfs `@root` from `@root-blank` on every boot and keeps old roots in `@root-old`; each boot keeps the 10 newest of those (by subvolume ID) and deletes the rest. Only `@nix`, `@home`, `@persist` and `@nixos-state` survive; system state goes to `/persist` through `persist.directories` bind mounts. On `laptop` all of `/var/lib` is persistent, because Touch ID keeps its state in files directly under it.
+- **Ephemeral root**: an initrd service resets btrfs `@root` from `@root-blank` on every boot and keeps old roots in `@root-old`; each boot keeps the 10 newest of those (by subvolume ID) and deletes the rest. Only `@nix`, `@home`, `@persist` and `@nixos-state` survive. All of `/var/lib` lives in `/persist/var/lib`; other directories are bind-mounted from `/persist` through `persist.directories`.
 - **Desktop**: [niri](https://github.com/barrulus/biri) (biri fork) under uwsm, greetd + tuigreet, Quickshell shell from a separate repo (`~/projects/quickshell-dynamic-island`).
 - **Shell**: nushell with atuin, zoxide and carapace; sudo-rs instead of sudo.
 - **Live dotfiles**: `config/` and `bin/` are symlinked to the repo checkout, not the store, so edits apply without a rebuild.

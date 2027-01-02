@@ -10,14 +10,7 @@
   };
 
   config = {
-    persist.directories = {
-      "/var/lib/systemd/timers" = "0755";
-      "/var/log/journal" = "0755";
-      "/var/lib/hjem" = "0755";
-      "/var/lib/systemd/coredump" = "0755";
-      "/var/lib/btrfs" = "0755";
-      "/var/lib/systemd/timesync" = "0755";
-    };
+    persist.directories."/var/log/journal" = "0755";
 
     fileSystems = let
       btrfs = subvol: {
@@ -30,6 +23,12 @@
         "/" = btrfs "@root";
         "/nix" = btrfs "@nix";
         "/persist" = btrfs "@persist" // {neededForBoot = true;};
+        "/var/lib" = {
+          device = "/persist/var/lib";
+          fsType = "none";
+          options = ["bind"];
+          neededForBoot = true;
+        };
         "/var/lib/nixos" = btrfs "@nixos-state" // {neededForBoot = true;};
         "/home" = btrfs "@home" // {neededForBoot = true;};
       }

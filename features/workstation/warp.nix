@@ -4,7 +4,6 @@
     openFirewall = false;
   };
   systemd.services.cloudflare-warp.serviceConfig.LogLevelMax = "notice";
-  persist.directories."/var/lib/cloudflare-warp" = "0700";
   networking.dhcpcd.denyInterfaces = ["CloudflareWARP"];
 
   services.resolved = {

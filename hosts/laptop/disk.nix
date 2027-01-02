@@ -23,11 +23,5 @@
       fsType = "vfat";
       options = ["fmask=0077" "dmask=0077"];
     };
-    "/var/lib" = {
-      device = "/persist/var/lib";
-      fsType = "none";
-      options = ["bind"];
-      neededForBoot = true;
-    };
   };
 }
