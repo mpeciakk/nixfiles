@@ -88,4 +88,4 @@ Not created by the config:
 
 ## License
 
-[MIT](LICENSE), except `config/claude/hooks/herdr-agent-state.sh`, which comes from [herdr](https://github.com/herdrdev/herdr) under [Apache-2.0](https://github.com/herdrdev/herdr/blob/master/LICENSE).
+[MIT](LICENSE), except `config/claude/hooks/herdr-agent-state.sh`, which comes from [herdr](https://github.com/herdrdev/herdr) under [Apache-2.0](LICENSES/Apache-2.0.txt).
