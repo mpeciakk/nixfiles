@@ -9,6 +9,14 @@
     (lib.mkAliasOptionModule ["home"] ["hjem" "users" "m"])
   ];
 
+  systemd.services."hjem-activate@" = {
+    path = [pkgs.jq];
+    preStart = ''
+      jq --raw-output0 '.files[].target' /var/lib/hjem/manifest-m.json |
+        xargs -0 -I{} find {} -maxdepth 0 -xtype l -lname '/home/m/*' -print -delete || true
+    '';
+  };
+
   users.mutableUsers = false;
 
   users.users = {
