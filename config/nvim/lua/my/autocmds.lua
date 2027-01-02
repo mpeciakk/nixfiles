@@ -18,14 +18,22 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeav
   end,
 })
 
+local treesitter_indents_better = {
+  javascript = true,
+  javascriptreact = true,
+  nix = true,
+  python = true,
+  typescript = true,
+  typescriptreact = true,
+}
+
 vim.api.nvim_create_autocmd("FileType", {
   group = group,
   callback = function(args)
     if not pcall(vim.treesitter.start, args.buf) then
       return
     end
-    local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
-    if #vim.treesitter.query.get_files(lang, "indents") > 0 then
+    if treesitter_indents_better[vim.bo[args.buf].filetype] then
       vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
   end,

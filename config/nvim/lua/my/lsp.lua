@@ -1,4 +1,4 @@
-vim.lsp.enable({ "lua_ls", "nixd", "clangd", "tsc", "biome", "cssls", "tinymist", "c3_lsp" })
+vim.lsp.enable({ "lua_ls", "nixd", "clangd", "tsc", "biome", "pyright", "cssls", "tinymist", "c3_lsp" })
 
 vim.lsp.inlay_hint.enable(true)
 

@@ -46,6 +46,7 @@ end
 
 local function set_base(base)
   local root = git({ "rev-parse", "--show-toplevel" })
+  require("gitsigns.config").config.base = base
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
     local s = vim.b[b].gitsigns_status_dict
     if s and s.root == root then
@@ -112,7 +113,7 @@ local function review_branch()
     vim.notify(("Review branch: on %s itself, nothing to compare"):format(branch), vim.log.levels.WARN)
     return
   end
-  local base = git({ "merge-base", branch, "HEAD" })
+  local base = git({ "merge-base", "HEAD", branch, "origin/" .. branch }) or git({ "merge-base", "HEAD", branch })
   if not base then
     vim.notify(("Review branch: no common ancestor with %s"):format(branch), vim.log.levels.WARN)
     return

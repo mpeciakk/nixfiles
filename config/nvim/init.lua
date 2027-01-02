@@ -6,7 +6,6 @@ end
 vim.g.mapleader = " "
 
 require("my.options")
-require("my.pack")
 require("my.ui")
 require("my.autocmds")
 require("my.lsp")

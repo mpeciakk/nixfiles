@@ -61,7 +61,23 @@
   ];
 
   neovim = pkgs.wrapNeovimUnstable pkgs.neovim-unwrapped {
-    plugins = [treesitter pkgs.vimPlugins.blink-cmp];
+    plugins =
+      [treesitter]
+      ++ (with pkgs.vimPlugins; [
+        blink-cmp
+        catppuccin-nvim
+        claudecode-nvim
+        conform-nvim
+        diffview-plus-nvim
+        friendly-snippets
+        fzf-lua
+        gitsigns-nvim
+        mini-nvim
+        nvim-lspconfig
+        oil-nvim
+        typst-preview-nvim
+        which-key-nvim
+      ]);
     wrapRc = false;
     wrapperArgs = ["--suffix" "PATH" ":" (lib.makeBinPath tools)];
   };
