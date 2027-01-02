@@ -39,7 +39,7 @@ nh os build                                   # build only
 nix fmt                                       # alejandra
 ```
 
-Update `nixpkgs` and `aurora` in one go (`nix flake update`): `laptop` runs on Aurora's nixpkgs, but its niri is built from ours and loads Aurora's Mesa, so their glibc versions must not drift apart.
+Update `nixpkgs` and `aurora` in one go (`nix flake update`): `laptop` runs on Aurora's nixpkgs, but its niri is built from ours and loads Aurora's Mesa, so our nixpkgs must not be older than Aurora's. The `laptop` build fails when it is.
 
 Run `git add` on a new file in `config/` or `bin/` before rebuilding: the flake sees only tracked files, and a missing link target fails evaluation.
 

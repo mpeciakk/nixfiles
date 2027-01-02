@@ -11,20 +11,29 @@
     inputs.aurora.nixosModules.installed
   ];
 
+  assertions = [
+    {
+      assertion = inputs.nixpkgs.lastModified >= inputs.aurora.inputs.nixpkgs.lastModified;
+      message = "nixpkgs jest starsze niż nixpkgs Aurory, więc niri może nie wczytać jej Mesy; uruchom nix flake update nixpkgs";
+    }
+  ];
+
   nixpkgs.overlays = [
     inputs.aurora.inputs.apple-silicon.overlays.default
     inputs.aurora.overlays.default
     (_: prev: {
-      aurora-apfs-engine = prev.aurora-apfs-engine.override rec {
-        pin = {
-          version = "0.1.0";
-          commit = "65e54ae3b0cdb7dc875172030b01d1988e84a5e5";
+      aurora-apfs-engine = assert lib.assertMsg (prev.aurora-apfs-engine.version == "0.1.0-ceffd9e0f3ac")
+      "Aurora zmieniła wersję APFS na ${prev.aurora-apfs-engine.version}; sprawdź, czy przypięta w hosts/laptop/hardware.nix jest jeszcze potrzebna";
+        prev.aurora-apfs-engine.override rec {
+          pin = {
+            version = "0.1.0";
+            commit = "65e54ae3b0cdb7dc875172030b01d1988e84a5e5";
+          };
+          src = prev.fetchurl {
+            url = "https://codeload.github.com/aurora-silicon/apfs/tar.gz/${pin.commit}";
+            hash = "sha256-xiDVUF0wnrkUk9uOwSVP6mQL/V8k5jryg1poVhjQGyo=";
+          };
         };
-        src = prev.fetchurl {
-          url = "https://codeload.github.com/aurora-silicon/apfs/tar.gz/${pin.commit}";
-          hash = "sha256-xiDVUF0wnrkUk9uOwSVP6mQL/V8k5jryg1poVhjQGyo=";
-        };
-      };
     })
   ];
 

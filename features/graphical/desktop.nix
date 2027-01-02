@@ -21,6 +21,8 @@
         postPatch =
           (old.postPatch or "")
           + ''
+            test -f src/main.ts
+            autoPatchelf() { :; }
             cat >> src/main.ts <<'EOF'
 
             app.on("web-contents-created", (_event, contents) => {
@@ -28,8 +30,6 @@
             });
             EOF
           '';
-        dontAutoPatchelf = true;
-        buildPhase = builtins.replaceStrings ["autoPatchelf ./dist\n"] ["\n"] old.buildPhase;
         preInstall = ''
           gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [pipewire libpulseaudio stdenv.cc.cc.lib]})
         '';
