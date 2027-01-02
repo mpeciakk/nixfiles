@@ -8,7 +8,6 @@
       flags = ["--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks"];
     })
     pkgs.brightnessctl
-    pkgs.obsidian
     pkgs.rustdesk-flutter
   ];
 }

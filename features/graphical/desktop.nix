@@ -22,6 +22,7 @@
       cliphist
       wl-clipboard
       zed-editor
+      obsidian
       (legcord.overrideAttrs (old: {
         postPatch =
           (old.postPatch or "")
