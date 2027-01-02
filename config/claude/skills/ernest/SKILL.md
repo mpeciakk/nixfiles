@@ -1,16 +1,15 @@
 ---
 name: ernest
-description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach" — or closes the laptop and wants this conversation to go on on the desktop — "przenieś to na pc", "zamykam laptopa, dokończ na pc" — or when you are about to give the user three or more steps to do by hand at a device: cables, terminals, a relay, a router, a disk ("podłączam przekaźnik, prowadź mnie") — or asks for a short one-way message on the phone — "daj znać na telefon, jak skończysz", "napisz mi na telefon". Not for steps clicked through in a program, also on a remote computer, nor for research wanted here.
+description: Use when the user hands a longer job to Ernest so that the result reaches the phone and not this session — "zleć Ernestowi", "niech Ernest to sprawdzi", "research na telefon", "wrzuć to Ernestowi" — or leaves the computer and wants this session to reach them on the phone — "wróć do mnie z tym na telefonie", "odchodzę, pisz na telefon" — or wants to answer on cards, also at the computer — "chcę to przejść na kartach", "daj mi to na kartach" — or when you are about to give the user three or more steps to do by hand at a device: cables, terminals, a relay, a router, a disk ("podłączam przekaźnik, prowadź mnie") — or asks for a short one-way message on the phone — "daj znać na telefon, jak skończysz", "napisz mi na telefon". Not for steps clicked through in a program, also on a remote computer, nor for research wanted here.
 ---
 
 # Ernest
 
 Ernest is the user's assistant on a server, with an app on the user's phone.
 The script `~/.claude/skills/ernest/ernest` hands him a job, carries a
-question from this session to the phone and the answer back, leads the user
-through steps at a device, or moves this conversation to `pc`. All texts are in
-Polish, without secrets. A message that begins "Nie wysłane" means nothing got
-through: show it.
+question from this session to the phone and the answer back, or leads the user
+through steps at a device. All texts are in Polish, without secrets. A message
+that begins "Nie wysłane" means nothing got through: show it.
 
 ## Handing over a job
 
@@ -144,33 +143,6 @@ message in the terminal does not end it.
    with `ernest kroki <id>`. Steps already done stay word for word, and a correction
    to one of them goes in as a new step ("Przepnij Y1 z zacisku 1 na 3"). After the
    end also run `czekaj <id>` again.
-
-## Moving this conversation to `pc`
-
-A copy of this conversation goes on in the background on `pc` once somebody
-switches it on: in the same directory, on the uncommitted changes. It makes
-changes and runs tests; its result and questions go to the phone.
-
-1. Leave the files in a state the copy can start from. Processes do not move:
-   stop the ones you started, and close an open card with `domknij`.
-2. In the directory the work goes on in, with a timeout of 5 minutes:
-
-   ```sh
-   ~/.claude/skills/ernest/ernest przenies <<'EOF'
-   <what to finish, what ran here and has to be started again, what the user ruled out>
-   EOF
-   ```
-
-   After "Przeniesione" say that the laptop can be closed and end the turn without
-   touching a file: `pc` may be working already. Any other line: show it, the
-   laptop stays open.
-3. The user writes here again: before you touch any file, run
-   `~/.claude/skills/ernest/ernest cofnij`, with the same timeout.
-
-   | Line | What to do |
-   |---|---|
-   | `Cofnięte…` | The work is back here. Go on. |
-   | anything else | Show it and leave the files alone, until the user says that `pc` is not working on them. |
 
 ## Access
 

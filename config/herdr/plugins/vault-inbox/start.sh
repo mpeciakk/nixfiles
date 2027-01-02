@@ -8,7 +8,8 @@ DEFAULT_SOCKET=/home/m/.config/herdr/herdr.sock
 herdr=$HERDR_BIN_PATH
 
 [ "$HERDR_SOCKET_PATH" = "$DEFAULT_SOCKET" ] || exit 0
-! "$herdr" agent get "$NAME" >/dev/null 2>&1 || exit 0
 
+previous=$("$herdr" workspace list | jq -r '.result.workspaces[] | select(.label | test("(^|\\] )inbox$")) | .workspace_id')
 pane=$("$herdr" workspace create --cwd "$VAULT" --label inbox --no-focus | jq -r '.result.root_pane.pane_id')
-"$herdr" agent start "$NAME" --kind claude --pane "$pane" -- -n "$NAME" --append-system-prompt-file "$ROLE"
+for workspace in $previous; do "$herdr" workspace close "$workspace" >/dev/null; done
+"$herdr" agent start "$NAME" --kind claude --pane "$pane" -- -n "$NAME" --strict-mcp-config --append-system-prompt-file "$ROLE"

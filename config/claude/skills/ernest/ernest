@@ -4,7 +4,6 @@ set -euo pipefail
 readonly server="https://ernest-app.peciak.xyz/v1"
 readonly headers="$HOME/.config/ernest/server.curl"
 readonly retry_after=5
-readonly order="$HOME/.claude/projects/.przeniesione/${CLAUDE_CODE_SESSION_ID:-}.json"
 readonly from="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)") na $(hostname)"
 
 die() {
@@ -40,26 +39,6 @@ show_step() {
   jq -er '.step // .error' <<<"$response"
 }
 
-synced() {
-  local report
-  report=$(mutagen-check -f -w 60 2>&1) || die "$1 $(grep ✗ <<<"$report" || tail -n 1 <<<"$report")"
-}
-
-shared_with_pc() {
-  local root
-  while read -r root; do
-    [[ -z $root || $1/ != "$root"/* ]] || return 0
-  done < <(mutagen sync list --template '{{range .}}{{println .Alpha.Path}}{{end}}')
-  return 1
-}
-
-take_back() {
-  synced "Nie wiem, czy pc już zaczął. Nie ruszaj plików. Synchronizacja z serwerem nie doszła:"
-  [[ -e $order ]] || die "pc już zaczął tę pracę. Nie ruszaj plików."
-  rm "$order"
-  synced "Cofnięcie nie doszło na serwer, więc pc może zacząć. Nie ruszaj plików."
-}
-
 [[ -r $headers ]] || die "Brak $headers. Tworzy go Maciej: README repo ernest, „Zlecanie z terminala”."
 
 case ${1:-} in
@@ -91,21 +70,5 @@ case ${1:-} in
     jq -n --arg id "$(uuidgen)" --arg thread "${2:?podaj sprawę}" '{id: $id, type: "close", thread: $thread}' | send
     echo "Domknięta."
     ;;
-  przenies)
-    task=$(cat)
-    cwd=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-    shared_with_pc "$cwd" || die "Nie przeniesione, zlecenia nie ma. $cwd nie synchronizuje się z pc."
-    synced "Nie przeniesione, zlecenia nie ma. Synchronizacja z serwerem nie doszła:"
-    mkdir -p "${order%/*}"
-    claude agents --json | jq --arg id "$CLAUDE_CODE_SESSION_ID" --arg cwd "$cwd" --arg task "$task" \
-      '{id: $id, cwd: $cwd, name: ((map(select(.sessionId == $id))[0].name) // ($cwd | split("/") | last)), task: $task}' >"$order.part"
-    mv "$order.part" "$order"
-    (synced "Zlecenie nie doszło na serwer.") || { take_back; die "Nie przeniesione, zlecenie cofnięte."; }
-    echo "Przeniesione. Możesz zamknąć laptopa, praca ruszy na pc."
-    ;;
-  cofnij)
-    take_back
-    echo "Cofnięte, pc nie zaczął. Pracuj dalej tutaj."
-    ;;
-  *) die "Użycie: ernest zlec | pytaj [sprawa] | powiadom [sprawa] | kroki [sprawa] | czekaj <sprawa> | gdzie <sprawa> | domknij <sprawa> | przenies | cofnij; tekst albo lista kroków na wejściu" ;;
+  *) die "Użycie: ernest zlec | pytaj [sprawa] | powiadom [sprawa] | kroki [sprawa] | czekaj <sprawa> | gdzie <sprawa> | domknij <sprawa>; tekst albo lista kroków na wejściu" ;;
 esac

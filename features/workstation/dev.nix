@@ -85,6 +85,7 @@ in {
         "hooks/prompt-context"
         "hooks/prompt-context-test"
         "hooks/herdr-agent-state.sh"
+        "skills/ernest"
       ]
       // {".claude/skills/knowledge-transfer".source = "/home/m/work/claude/knowledge-transfer";};
   };
