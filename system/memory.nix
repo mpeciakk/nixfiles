@@ -2,7 +2,6 @@
   zramSwap = {
     enable = true;
     memoryPercent = 100;
-    memoryMax = 8 * 1024 * 1024 * 1024;
     priority = 100;
   };
 
@@ -15,6 +14,7 @@
   };
 
   systemd.oomd.enable = false;
+  services.earlyoom.enable = true;
 
   services.btrfs.autoScrub = {
     enable = true;

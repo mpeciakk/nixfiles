@@ -25,6 +25,4 @@
     flake = "/home/m/projects/nixfiles";
   };
   environment.sessionVariables.NH_FLAKE = config.programs.nh.flake;
-
-  systemd.services.nix-daemon.serviceConfig.CPUWeight = "idle";
 }
