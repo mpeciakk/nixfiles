@@ -23,7 +23,6 @@
       u = "C-u";
       equal = "C-equal";
       minus = "C-minus";
-      "0" = "C-0";
     };
     "meta+shift" = {
       z = "C-S-z";

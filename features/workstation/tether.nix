@@ -11,5 +11,5 @@
   };
 
   systemd.packages = [config.programs.tether.package];
-  systemd.user.services.tetherd.wantedBy = ["default.target"];
+  systemd.user.services.tetherd.wantedBy = ["graphical-session.target"];
 }

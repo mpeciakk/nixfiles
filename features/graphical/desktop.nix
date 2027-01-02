@@ -5,7 +5,12 @@
   ...
 }: {
   xdg.mime.defaultApplications =
-    {"inode/directory" = "yazi.desktop";}
+    {
+      "inode/directory" = "yazi.desktop";
+      "application/zip" = "yazi.desktop";
+      "application/json" = "dev.zed.Zed.desktop";
+      "text/markdown" = "dev.zed.Zed.desktop";
+    }
     // pkgs.lib.genAttrs (map (t: "image/${t}") ["png" "jpeg" "gif" "webp" "bmp" "avif" "tiff"]) (_: "imv.desktop");
 
   hjem.users.m = {
